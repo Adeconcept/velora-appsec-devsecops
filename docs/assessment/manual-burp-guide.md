@@ -1,5 +1,7 @@
 # Analyst worksheet · local storefront
 
+**Checkpoint 1 preparation record.** For Checkpoint 2 outcomes and current evidence gaps, see the [analyst record](../../evidence/manual/analyst-observations.md).
+
 Run this on a disposable checkout. The analyst owns all manual results. Use the [test plan](test-plan.md) for expected behavior and the [evidence conventions](../../evidence/README.md) before exporting anything.
 
 ## Bring up a fresh instance

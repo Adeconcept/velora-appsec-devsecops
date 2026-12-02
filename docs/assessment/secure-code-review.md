@@ -1,5 +1,7 @@
 # Secure code review · baseline draft
 
+**Checkpoint 1 preparation record.** For Checkpoint 2 outcomes and current evidence gaps, see the [analyst record](../../evidence/manual/analyst-observations.md).
+
 Read against the merged baseline in [scope](scope-and-rules.md). “Exercised” means the named assertions ran in the [baseline suite](../../evidence/automated/baseline.txt). “Inspected” means source evidence only. Requirements identify the relevant control objective; breadth of coverage varies.
 
 |File and function or artifact|Failure mode and implemented control|Evidence/status|Follow-up or residual question|ASVS 5.0.0|

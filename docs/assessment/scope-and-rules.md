@@ -6,4 +6,4 @@ On 27 November 2026, the existing suite returned **38 passed in 2.69s** on Darwi
 
 The practitioner owns the manual assessment on a disposable, synthetic, loopback-only instance. Observe catalog, account, session, order and fulfillment traffic. Preserve existing databases. Record redacted excerpts outside the raw proxy project. Stop on unexpected data or state changes and retain the relevant observation. Production infrastructure, payments, cloud, scanner runs and deployment assurance are outside the engagement.
 
-Checkpoint 1 supplies the inventory, source review, threat analysis, planned cases and worksheet. Each manual case remains NOT TESTED. Evidence adjudication, finding severity, remediation decisions and final reports follow the analyst handoff.
+Checkpoint 2 evaluates the analyst’s written observations for six selected cases. The original worksheet describes planned procedures. Actual actors, deviations, statuses and evidence gaps appear in the [manual record](../../evidence/manual/analyst-observations.md) and [technical assessment](../../reports/security-assessment.md).

@@ -1,6 +1,6 @@
 # Verification plan · analyst cases
 
-Cases cover selected controls on the merged baseline. The manual disposition remains NOT TESTED until the analyst returns observations. The named pytest functions have separate automated evidence. Use PASS for a verified expectation, FAIL for an evidenced violation, INCONCLUSIVE for insufficient or conflicting evidence, NOT TESTED for pending work, and NOT APPLICABLE when the precondition is outside scope. Record subchecks separately where a case has partial coverage. [Baseline transcript](../../evidence/automated/baseline.txt) · [ASVS mapping](asvs-traceability.csv) · [WSTG v4.2 methods](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/)
+Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions below apply only to the observed comparisons. Six other manual cases remain NOT TESTED. The named pytest functions have separate automated evidence. Use PASS for a verified expectation, FAIL for an evidenced violation, INCONCLUSIVE for insufficient or conflicting evidence, NOT TESTED for pending work, and NOT APPLICABLE when the precondition is outside scope. Record subchecks separately where a case has partial coverage. [Baseline transcript](../../evidence/automated/baseline.txt) · [ASVS mapping](asvs-traceability.csv) · [WSTG v4.2 methods](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/)
 
 ## AS-001 · Anonymous access
 
@@ -16,7 +16,7 @@ Cases cover selected controls on the merged baseline. The manual disposition rem
 - **Control and method.** Session owner in list and detail SQL. Compare legitimate owner views; inspect the paired cross-owner regression.
 - **Expected.** Only own rows; regression returns 404 for unrelated and absent rows.
 - **Trace.** ASVS 8.2.2 8.3.1. WSTG 4.5 Authorization. Source under `velora/`: accounts.orders, order. Baseline: `test_customer_boundary`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-002-E01.
+- **Observed / disposition.** PASS for the scope described here. Avery own order 200, Morgan order 404 without private content; Morgan own order 200. Scope: these detail reads. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-003 · Admin authorization
 
@@ -24,7 +24,7 @@ Cases cover selected controls on the merged baseline. The manual disposition rem
 - **Control and method.** Database role policy. Observe operator queue and customer navigation; inspect direct-denial regression.
 - **Expected.** Operator allowed; customer requests denied 403 with order unchanged.
 - **Trace.** ASVS 8.2.1 8.3.1. WSTG 4.5 Authorization. Source under `velora/`: access.check_access; accounts.fulfillment, ship. Baseline: `test_admin_scope_and_transition; test_live_role_demotion; test_customer_boundary`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-003-E01.
+- **Observed / disposition.** PASS for the scope described here. Operations queue 200; recognized Morgan queue and ship requests 403; VC-1002 remained processing. Different-cookie 401 is separate. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-004 · Field permissions
 
@@ -32,7 +32,7 @@ Cases cover selected controls on the merged baseline. The manual disposition rem
 - **Control and method.** Explicit update columns. Edit own name; compare protected-field assertions before and after.
 - **Expected.** Only name or permitted order status changes.
 - **Trace.** ASVS 8.2.3. WSTG 4.5 Authorization. Source under `velora/`: accounts.profile, ship. Baseline: `test_customer_boundary; test_admin_scope_and_transition`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-004-E01.
+- **Observed / disposition.** PASS for the scope described here. Modified profile POST 303; role, email and ownership unchanged. Ordinary-edit status recorded as Other. Scope: protected profile fields. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-005 · Session lifecycle
 
@@ -40,7 +40,7 @@ Cases cover selected controls on the merged baseline. The manual disposition rem
 - **Control and method.** Password check, token rotation, expiry and revocation. Observe cookie replacement and logout; compare idle and stale-token test assertions.
 - **Expected.** Successful login rotates session; invalid credentials fail; stale sessions rejected.
 - **Trace.** ASVS 7.2.1 7.2.4 7.3.1 7.3.2 7.4.1. WSTG 4.4 Authentication; 4.6 Session management. Source under `velora/`: access.login, start_session, logout, check_access. Baseline: `test_failed_login; test_session_rotation_and_revocation; test_expiration`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-005-E01.
+- **Observed / disposition.** PASS for the scope described here. Logout revocation only: profile 200, logout 303, original read replay 401, no-cookie read 401; no private data. Exact idle interval inconclusive; absolute lifetime and rotation not manually tested. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-006 · CSRF
 
@@ -48,7 +48,7 @@ Cases cover selected controls on the merged baseline. The manual disposition rem
 - **Control and method.** Per-session comparison. Observe ordinary forms; inspect missing and foreign-token regression for all writes.
 - **Expected.** Valid forms work; invalid tokens return 400 and leave state unchanged.
 - **Trace.** ASVS 3.5.1. WSTG 4.6 Session management. Source under `velora/`: access.check_access; templates/csrf.html. Baseline: `test_csrf_for_all_writes`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-006-E01.
+- **Observed / disposition.** PASS for the scope described here. Profile POST only: valid token 303, missing and invalid tokens 400; state unchanged after rejections. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-007 · SQL parameterization
 
@@ -64,7 +64,7 @@ Cases cover selected controls on the merged baseline. The manual disposition rem
 - **Control and method.** Jinja text and quoted attributes. Use inert punctuation; compare displayed value with encoded HTML.
 - **Expected.** Characters remain literal in the same field; no new markup.
 - **Trace.** ASVS 1.2.1. WSTG 4.7 Input validation. Source under `velora/`: catalog.index; accounts.profile; templates/catalog.html, profile.html. Baseline: `test_html_contexts; test_customer_boundary`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-008-E01.
+- **Observed / disposition.** INCONCLUSIVE for the scope described here. Mixed: catalog raw attribute and DOM PASS; stored profile showed no unintended em element, raw profile encoding INCONCLUSIVE. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-009 · Login abuse controls
 
