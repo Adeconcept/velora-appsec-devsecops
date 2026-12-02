@@ -4,6 +4,12 @@ A local Flask storefront for practicing application security engineering. Milest
 
 [Authorization matrix and design](docs/access-control.md) · [Catalog architecture](docs/architecture.md) · [Verification record](docs/verification.md) · [Working conventions](AGENTS.md)
 
+## DevSecOps verification
+
+Pull requests to `main` run the Flask security regressions, audit pinned Python dependencies, review dependency changes, analyze Python with CodeQL and check public catalog responses with passive ZAP rules. The first rollout identified an affected pytest dependency and a gap in audit inventory coverage. Both corrections have hosted evidence. Maintainers use the documented gate to review failures and scanner alerts. Activating required checks on `main` still needs repository-owner verification.
+
+[Successful GitHub Actions run](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985081047) · [Technical report and findings](reports/milestone-4-security-automation.md) · [Security gate policy](docs/devsecops/security-gate-policy.md) · [Threat-to-check matrix](docs/devsecops/threat-to-check-matrix.md)
+
 ## Milestone 3 assessment · complete
 
 The analyst exercised 11 of 12 cases on the local storefront. The reported comparisons confirmed no exploitable vulnerability. AS-009 (login abuse controls) has automated coverage only. The evidence index distinguishes 14 supporting screenshots from three excluded excerpts. The final regression suite passed **43 tests in 2.98s** at `b8489c4`.
@@ -50,4 +56,4 @@ Read the index route in `velora/catalog.py` alongside `test_search` and `test_ht
 - `tests/` exercises the application through its Flask HTTP and CLI interfaces.
 - `docs/` explains the design, planned roles, evidence and limits.
 
-The repository publishes source and local verification evidence. Run the application on loopback. Deployment and the DevSecOps pipeline are outside this milestone.
+The repository publishes source and local verification evidence. Run the application on loopback. GitHub-hosted CI provides security verification. Public deployment remains outside this project’s current scope.
