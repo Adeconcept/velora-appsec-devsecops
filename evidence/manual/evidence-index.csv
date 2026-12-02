@@ -6,9 +6,9 @@ AS-003-E01-ops-queue-200.png,12-01 at 21.44.25,"AS-003: Operations can access ad
 AS-003-E02-customer-admin-get-403.png,12-01 at 21.42.50,"AS-003: Customer denied admin queue, HTTP 403",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
 AS-003-E03-customer-ship-post-403.png,12-01 at 21.42.32,"AS-003: Customer denied shipping action, HTTP 403",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
 AS-004-E01-profile-tamper-303.png,12-02 at 00.54.58,AS-004: Profile submission with extra fields returned HTTP 303,INCLUDED_IN_PACKAGE,The request body is outside the excerpt. Extra fields are analyst-reported.
-AS-005-E02-old-session-replay-401.png,12-02 at 01.22.52,Analyst-labeled replay excerpt,INCLUDED_IN_PACKAGE,HTTP status line and replay sequence are not visible; 401 is analyst-reported
-AS-006-E01-valid-csrf-303.png,12-02 at 02.02.46,POST /profile returns 400 in visible response,INCLUDED_IN_PACKAGE,Image heading says valid 303. Cannot corroborate valid control or determine token condition.
-AS-006-E03-invalid-csrf-400.png,12-02 at 01.31.18,GET /profile returns 401 in visible response,INCLUDED_IN_PACKAGE,Image heading says invalid CSRF 400. Cannot corroborate profile POST or token condition.
+excluded/AS-005-E02-excerpt-without-status-line.png,12-02 at 01.22.52,The excerpt shows an Autorize summary without a legible HTTP status line.,EXCLUDED_FROM_CASE_EVIDENCE,The replay 401 comes from the analyst’s account.
+excluded/AS-006-E01-profile-post-400.png,12-02 at 02.02.46,The visible exchange is POST /profile with HTTP 400.,EXCLUDED_FROM_CASE_EVIDENCE,The crop omits the form body and cannot establish the token condition or the reported valid 303.
+excluded/AS-006-E03-profile-get-401.png,12-02 at 01.31.18,The visible exchange is GET /profile with HTTP 401.,EXCLUDED_FROM_CASE_EVIDENCE,The analyst separately reported an invalid-token POST returning 400.
 AS-004-E02-db-roles-unchanged.png,12-02 at 00.59.05,SQLite synthetic users retain customer and admin roles,INCLUDED_IN_PACKAGE,"Snapshot supports role column only, not necessarily every protected field"
 AS-003-S01-autorize-summary.png,12-02 at 01.16.25,Autorize Enforced summary for /admin/orders,INCLUDED_IN_PACKAGE,Do not treat extension label alone as the verified result
 AS-008-E04-profile-raw-escaped.png,12-02 at 02.24.36,AS-008: Stored profile raw HTML output escaping,INCLUDED_IN_PACKAGE,Reviewed marker encoded within sampled quoted attribute only
@@ -23,6 +23,6 @@ SM-001-public-catalog-altered-cookie-200.png,,Public catalog query Pocket Ruler 
 AS-010-E02-duplicate-shipment-409.png,,POST /admin/orders/2/ship returns 409,INCLUDED_IN_PACKAGE,First 303 and final database state are outside this image.
 ,,AS-001 anonymous private access,NOT_IN_PACKAGE,No standalone capture for the new anonymous comparison.
 ,,AS-007 SQL-like search comparisons,NOT_IN_PACKAGE,No raw response for submitted search terms.
-,,AS-010 first authorized shipment and final VC-1002 state,NOT_IN_PACKAGE,No initial 303 excerpt or fresh final order read or SQLite row.
+,,AS-010 first authorized 303 and final VC-1002 shipped state,NOT_IN_PACKAGE,Analyst reported the 303 and observed shipped in a fresh SQLite read. Neither has a screenshot.
 ,,AS-011 invalid identifiers and excessive input,NOT_IN_PACKAGE,No dedicated manual error responses.
 ,,AS-012 local cookie and cache inspection,NOT_IN_PACKAGE,No dedicated header comparison. AS-010-E02 shows no-store on a single response.

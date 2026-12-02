@@ -42,7 +42,7 @@ Velora models a commerce platform where customers may read only their own purcha
 | AS-007 | Search parameter binding | Analyst reports 200 and expected disclosure boundaries for SQL-like terms | **PASS**, reported | 1.2.4 |
 | AS-008 | Contextual HTML output escaping | Catalog raw HTML and stored profile raw HTML escaped marker; browser retained literal text | **PASS**, tested attributes | 1.2.1 |
 | AS-009 | Local login admission budgets | No manual run | **NOT TESTED** manually | 6.1.1, 6.3.1 |
-| AS-010 | Repeat shipment | Initial 303 reported, repeat 409 captured | **PASS**, response sequence | 2.3.1 |
+| AS-010 | Repeat shipment | Initial 303 reported, repeat 409 captured, VC-1002 shipped in analyst’s fresh SQLite read | **PASS**, duplicate protection and persisted state | 2.3.1 |
 | AS-011 | Invalid inputs and diagnostic disclosure | Expected errors reported without sensitive diagnostics | **PASS**, reported | 2.2.1, 16.5.1 |
 | AS-012 | Local cookie and cache settings | Local inspection matched expectations per analyst | **PASS**, local inspection | 3.3.2, 3.3.4 |
 
@@ -110,23 +110,11 @@ Velora models a commerce platform where customers may read only their own purcha
 
 **Actual:** Morgan GET `/profile` before logout `200`, POST `/logout` `303`, saved-session replay `401`, no profile data exposed, and a fresh no-cookie request `401`. **Interpretation:** The tested session was revoked server-side rather than merely removed from browser storage. The replay-labeled crop lacks a legible HTTP status line. The replay 401 is analyst-reported; separate screenshots of the initial `200`, logout `303` and no-cookie request were not provided in this evidence pack.
 
-![Analyst-labeled replay excerpt without status line](../evidence/manual/screenshots/AS-005-E02-old-session-replay-401.png)
-
-*AS-005-E02. Supplied replay-labeled excerpt. Its visible panels do not independently establish a 401 or the preceding logout.*
-
 ### AS-006 | Session-bound CSRF protection
 
 **Threat:** A state-changing request without a valid form token edits a profile. **Test:** Compare a valid profile POST with a request carrying an invalid token and a separate attempt omitting the token.
 
 **Actual:** Valid `303`, invalid `400`, missing `400` (analyst reported), and persisted name unchanged after denial. **Interpretation:** The profile-update endpoint rejected the tested invalid and absent tokens. The response panels in both supplied CSRF files differ from their labels; the missing-token screenshot and postcondition read are not in the attached image set. This test does not claim that every POST endpoint was manually exercised.
-
-![Submitted CSRF excerpt showing POST status 400](../evidence/manual/screenshots/AS-006-E01-valid-csrf-303.png)
-
-*AS-006-E01. File labeled valid 303. The visible POST /profile response shows 400. The request body is omitted; the valid 303 remains analyst-reported.*
-
-![Submitted CSRF excerpt showing GET status 401](../evidence/manual/screenshots/AS-006-E03-invalid-csrf-400.png)
-
-*AS-006-E03. File labeled invalid CSRF 400. It shows GET /profile with 401. The invalid and missing POST comparisons rely on the analyst record.*
 
 ### AS-008 | HTML attribute escaping, reflected and stored input
 
@@ -148,7 +136,7 @@ Velora models a commerce platform where customers may read only their own purcha
 
 ### Additional manual evidence
 
-**AS-010.** The analyst reports that Operations first received 303. The repeat capture shows a 409 for order 2. Neither a saved first response nor a fresh VC-1002 order or database read is available. The [automated fulfillment assertions](../tests/test_accounts.py) verify the resulting status on their own order fixture.
+**AS-010.** The analyst reports that Operations first received 303. The repeat capture shows a 409 for order 2. The analyst then queried order 2 in SQLite and observed VC-1002 was shipped. AS-010 passes for the rejected repeat and the persisted state. The first response and terminal output have no screenshots. [Manual SQLite check](../evidence/manual/additional-evidence.md#as-010-final-state-check) The [automated fulfillment assertions](../tests/test_accounts.py) verify the resulting status on their own order fixture.
 
 ![Order 2 shipping conflict](../evidence/manual/screenshots/AS-010-E02-duplicate-shipment-409.png)
 

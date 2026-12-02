@@ -80,7 +80,7 @@ Cases cover selected controls on the merged baseline. Manual dispositions cover 
 - **Control and method.** Conditional UPDATE on current status. Observe one shipment and owner view; consult duplicate and concurrent assertions.
 - **Expected.** One transition persists; repeat receives 409.
 - **Trace.** ASVS 2.3.1. WSTG 4.10 Business logic. Source under `velora/`: accounts.ship. Baseline: `test_admin_scope_and_transition; test_two_concurrent_ship_requests`.
-- **Observed / disposition.** Manual PASS for the reported comparison. Analyst reports an initial authorized 303. AS-010-E02 shows the subsequent order 2 shipment request returned 409. No separate initial response or final VC-1002 database read was supplied. [Evidence record](../../evidence/manual/analyst-observations.md)
+- **Observed / disposition.** Manual PASS for duplicate-action protection and persisted state. The analyst reports a first authorized 303. AS-010-E02 shows the repeat POST for order 2 returned 409. A fresh SQLite query on Kali showed VC-1002 was shipped, as observed by the analyst. Only the 409 has a screenshot. [Evidence record](../../evidence/manual/analyst-observations.md)
 
 ## AS-011 · Errors and validation
 

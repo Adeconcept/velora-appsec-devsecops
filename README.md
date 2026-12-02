@@ -4,9 +4,9 @@ A local Flask storefront for practicing application security engineering. Milest
 
 [Authorization matrix and design](docs/access-control.md) · [Catalog architecture](docs/architecture.md) · [Verification record](docs/verification.md) · [Working conventions](AGENTS.md)
 
-## Application security assessment
+## Milestone 3 assessment · complete
 
-The analyst exercised 11 of 12 cases on the local storefront. The reported comparisons confirmed no exploitable vulnerability. AS-009 (login abuse controls) has automated coverage only. Seventeen sanitized excerpts document the available HTTP, browser and database evidence. The final regression suite passed **43 tests in 2.98s** at `b8489c4`.
+The analyst exercised 11 of 12 cases on the local storefront. The reported comparisons confirmed no exploitable vulnerability. AS-009 (login abuse controls) has automated coverage only. The evidence index distinguishes 14 supporting screenshots from three excluded excerpts. The final regression suite passed **43 tests in 2.98s** at `b8489c4`.
 
 - [Manual validation with screenshots](reports/manual-security-validation.md) · [Evidence index and missing captures](evidence/manual/README.md)
 - [STRIDE model](docs/assessment/threat-model.md) · [Secure code review](docs/assessment/secure-code-review.md) · [ASVS traceability](docs/assessment/asvs-traceability.csv)
