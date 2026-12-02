@@ -251,3 +251,28 @@ def test_login_attempt_budget(app, seeded, monkeypatch):
     assert denied.status_code == 429 and denied.headers["Retry-After"] == "60"
     monkeypatch.setattr("velora.throttle.monotonic", lambda: 160)
     assert other.post("/login", data=valid).status_code == 303
+
+
+@pytest.mark.parametrize(("idle_seconds", "expected_status"), [(899, 200), (900, 401)])
+def test_idle_timeout_boundary(app, seeded, monkeypatch, idle_seconds, expected_status):
+    from types import SimpleNamespace
+
+    now = 1_800_000_000
+    monkeypatch.setattr("velora.access.time", SimpleNamespace(time=lambda: now))
+    client, _ = sign_in(app, "morgan", seeded)
+    now += idle_seconds
+    assert client.get("/profile").status_code == expected_status
+
+
+def test_stored_profile_attribute_encoding(app, seeded):
+    client, token = sign_in(app, "morgan", seeded)
+    marker = '<em>Velora</em> & "Ink"'
+    saved = client.post("/profile", data={"csrf": token, "display_name": marker})
+    assert saved.status_code == 303
+    with app.app_context():
+        row = connection().execute("SELECT display_name FROM users WHERE email=?", ("morgan@example.test",)).fetchone()
+        assert row["display_name"] == marker
+    page = client.get("/profile")
+    assert page.status_code == 200
+    assert b'name="display_name" value="&lt;em&gt;Velora&lt;/em&gt; &amp; &#34;Ink&#34;"' in page.data
+    assert marker.encode() not in page.data
