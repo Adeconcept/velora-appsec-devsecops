@@ -1,0 +1,54 @@
+b8489c4b699fb7a701871d5fa1d7f84aa92a8932
+Darwin arm64 3.12.14 SQLite 3.53.1
+python -m pytest -v --color=no
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-8.4.2, pluggy-1.7.0 -- <assessment-checkout>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <assessment-checkout>
+collecting ... collected 43 items
+
+tests/test_accounts.py::test_storage_and_idempotent_seed PASSED          [  2%]
+tests/test_accounts.py::test_failed_login[avery@example.test] PASSED     [  4%]
+tests/test_accounts.py::test_failed_login[unknown@example.test] PASSED   [  6%]
+tests/test_accounts.py::test_logged_out_access[get-/profile] PASSED      [  9%]
+tests/test_accounts.py::test_logged_out_access[post-/profile] PASSED     [ 11%]
+tests/test_accounts.py::test_logged_out_access[get-/orders] PASSED       [ 13%]
+tests/test_accounts.py::test_logged_out_access[get-/orders/1] PASSED     [ 16%]
+tests/test_accounts.py::test_logged_out_access[get-/admin/orders] PASSED [ 18%]
+tests/test_accounts.py::test_logged_out_access[post-/admin/orders/1/ship] PASSED [ 20%]
+tests/test_accounts.py::test_logged_out_access[post-/logout] PASSED      [ 23%]
+tests/test_accounts.py::test_invalid_cookie_public_and_private_access PASSED [ 25%]
+tests/test_accounts.py::test_customer_boundary[avery-1-2-\u20ac17.00] PASSED [ 27%]
+tests/test_accounts.py::test_customer_boundary[morgan-2-1-\u20ac24.00] PASSED [ 30%]
+tests/test_accounts.py::test_admin_scope_and_transition PASSED           [ 32%]
+tests/test_accounts.py::test_csrf_for_all_writes[False] PASSED           [ 34%]
+tests/test_accounts.py::test_csrf_for_all_writes[True] PASSED            [ 37%]
+tests/test_accounts.py::test_session_rotation_and_revocation PASSED      [ 39%]
+tests/test_accounts.py::test_expiration[last_seen] PASSED                [ 41%]
+tests/test_accounts.py::test_expiration[expires] PASSED                  [ 44%]
+tests/test_accounts.py::test_https_cookie_configuration PASSED           [ 46%]
+tests/test_accounts.py::test_live_role_demotion PASSED                   [ 48%]
+tests/test_accounts.py::test_unsupported_order_identifiers PASSED        [ 51%]
+tests/test_accounts.py::test_two_concurrent_ship_requests PASSED         [ 53%]
+tests/test_accounts.py::test_anonymous_allocation_budget PASSED          [ 55%]
+tests/test_accounts.py::test_login_attempt_budget PASSED                 [ 58%]
+tests/test_accounts.py::test_idle_timeout_boundary[899-200] PASSED       [ 60%]
+tests/test_accounts.py::test_idle_timeout_boundary[900-401] PASSED       [ 62%]
+tests/test_accounts.py::test_stored_profile_attribute_encoding PASSED    [ 65%]
+tests/test_catalog.py::test_setup_preserves_edits PASSED                 [ 67%]
+tests/test_catalog.py::test_search[-3] PASSED                            [ 69%]
+tests/test_catalog.py::test_search[   -3] PASSED                         [ 72%]
+tests/test_catalog.py::test_search[  NOTEbook -1] PASSED                 [ 74%]
+tests/test_catalog.py::test_search[missing-0] PASSED                     [ 76%]
+tests/test_catalog.py::test_search[%-0] PASSED                           [ 79%]
+tests/test_catalog.py::test_search[_-0] PASSED                           [ 81%]
+tests/test_catalog.py::test_search['-0] PASSED                           [ 83%]
+tests/test_catalog.py::test_search[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-0] PASSED [ 86%]
+tests/test_catalog.py::test_search_limit PASSED                          [ 88%]
+tests/test_catalog.py::test_detail PASSED                                [ 90%]
+tests/test_catalog.py::test_html_contexts PASSED                         [ 93%]
+tests/test_catalog.py::test_price_constraint[-1] PASSED                  [ 95%]
+tests/test_catalog.py::test_price_constraint[1.5] PASSED                 [ 97%]
+tests/test_catalog.py::test_catalog_error_responses PASSED               [100%]
+
+============================== 43 passed in 2.98s ==============================

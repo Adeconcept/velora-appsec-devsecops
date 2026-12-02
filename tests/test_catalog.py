@@ -73,3 +73,14 @@ def test_html_contexts(app):
 def test_price_constraint(app, price):
     with app.app_context(), pytest.raises(sqlite3.IntegrityError):
         connection().execute("UPDATE products SET price_cents=?", (price,))
+
+
+def test_catalog_error_responses(app):
+    client = app.test_client()
+    missing = client.get("/products/999")
+    invalid = client.get("/", query_string={"q": "z" * 101})
+    assert missing.status_code == 404 and b"Not Found" in missing.data
+    assert invalid.status_code == 400 and b"100 characters or fewer" in invalid.data
+    for response in (missing, invalid):
+        for diagnostic in (b"traceback", b"sqlite3.", str(app.config["DATABASE"]).encode()):
+            assert diagnostic.lower() not in response.data.lower()
