@@ -2,7 +2,7 @@
 
 **Checkpoint 1 preparation record.** For Checkpoint 2 outcomes and current evidence gaps, see the [analyst record](../../evidence/manual/analyst-observations.md).
 
-Historical identifiers describe simulated risks and proposed controls. Rows below adapt them to this implementation. Impact describes a possible consequence. Baseline test names refer to the [actual run](../../evidence/automated/baseline.txt). Six analyst comparisons are documented in the manual record. [Historical register](https://github.com/Adeconcept/Velora-GmbH/blob/project/Application-threat-model-and-secure-SDLC/Registers/Threat-register.csv)
+Historical identifiers describe simulated risks and proposed controls. Rows below adapt them to this implementation. Impact describes a possible consequence. Baseline test names refer to the [actual run](../../evidence/automated/baseline.txt). Eleven manually assessed cases are documented in the manual record. [Historical register](https://github.com/Adeconcept/Velora-GmbH/blob/project/Application-threat-model-and-secure-SDLC/Registers/Threat-register.csv)
 
 |STRIDE and origin|Asset, objective and precondition|Boundary and implemented control|Possible business impact|Verification and current evidence|
 |---|---|---|---|---|

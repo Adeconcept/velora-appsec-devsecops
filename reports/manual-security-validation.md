@@ -19,9 +19,9 @@
 
 ## Executive security decision
 
-Six focused manual security cases were completed. The selected IDOR, administrative authorization, protected-field handling, logout revocation and profile-CSRF checks behaved as intended. A sixth case verified HTML-attribute escaping for both reflected catalog input and stored profile content, including a retained raw `GET /profile` HTML response. **No exploitable vulnerability was confirmed in these selected tests.** This is not a guarantee of application-wide security, a full ASVS audit or production security assurance.
+Eleven of twelve case IDs have a scoped manual PASS. AS-009 has automated coverage only. No exploitable vulnerability was confirmed in the observed comparisons. The analyst tested customer confidentiality, profile and shipment integrity, session handling, input processing and local response configuration. The evidence supports conclusions for this synthetic loopback environment.
 
-This assessment demonstrates the full evidence chain: **authorized baseline request → controlled change in role, object or input → observed HTTP response → persisted-state verification where relevant → security conclusion**. The project is based on a functioning Flask application with source-level protections, rather than a training target with artificially inserted vulnerabilities.
+Reviewers can follow the request, response and resulting state where each was retained. The register identifies the comparisons supported by analyst observations alone.
 
 ## Business risk and scope
 
@@ -33,12 +33,18 @@ Velora models a commerce platform where customers may read only their own purcha
 
 | Case | Risk and verified control | Reported manual result | Decision | ASVS 5.0.0 |
 |---|---|---|---|---|
+| AS-001 | Anonymous access | Analyst reports private requests denied | **PASS**, reported | 8.2.1, 8.3.1 |
 | AS-002 | BOLA/IDOR, session-scoped order ownership | Avery order #1 `200`, Avery accessing Morgan order #2 `404`, Morgan order #2 `200`; no peer order disclosed | **PASS**, tested identities | 8.2.2, 8.3.1 |
 | AS-003 | Admin privilege boundary and fulfillment state | Operations queue `200`, Morgan queue `403`, Morgan shipment POST `403`, order VC-1002 remained processing | **PASS**, tested operations | 8.2.1, 8.3.1 |
 | AS-004 | Mass assignment and protected account properties | Modified profile POST `303`, roles and ownership unchanged, email unchanged per analyst observations | **PASS**, tested fields | 8.2.3 |
 | AS-005 | Server-side session termination | Before logout profile `200`, logout `303`, old session replay `401`, no-cookie profile `401` | **PASS**, logout revocation | Selected V7 controls |
 | AS-006 | CSRF protection on profile changes | Valid POST `303`, invalid and missing token `400`, unchanged profile | **PASS**, profile form | 3.5.1 |
+| AS-007 | Search parameter binding | Analyst reports 200 and expected disclosure boundaries for SQL-like terms | **PASS**, reported | 1.2.4 |
 | AS-008 | Contextual HTML output escaping | Catalog raw HTML and stored profile raw HTML escaped marker; browser retained literal text | **PASS**, tested attributes | 1.2.1 |
+| AS-009 | Local login admission budgets | No manual run | **NOT TESTED** manually | 6.1.1, 6.3.1 |
+| AS-010 | Repeat shipment | Initial 303 reported, repeat 409 captured | **PASS**, response sequence | 2.3.1 |
+| AS-011 | Invalid inputs and diagnostic disclosure | Expected errors reported without sensitive diagnostics | **PASS**, reported | 2.2.1, 16.5.1 |
+| AS-012 | Local cookie and cache settings | Local inspection matched expectations per analyst | **PASS**, local inspection | 3.3.2, 3.3.4 |
 
 **Evidence qualification:** The screenshots uploaded in this package are *sanitized excerpts*, not original Burp project files. Each was derived from the supplied image. The test narrative also includes observations not independently visible in a single screenshot, for example the database state before a request or a missing-token CSRF attempt. Those are identified below and must not be presented as complete screenshot proof.
 
@@ -140,11 +146,25 @@ Velora models a commerce platform where customers may read only their own purcha
 
 *AS-008-E03. Browser displays literal stored profile marker rather than creating a separate `em` element.*
 
+### Additional manual evidence
+
+**AS-010.** The analyst reports that Operations first received 303. The repeat capture shows a 409 for order 2. Neither a saved first response nor a fresh VC-1002 order or database read is available. The [automated fulfillment assertions](../tests/test_accounts.py) verify the resulting status on their own order fixture.
+
+![Order 2 shipping conflict](../evidence/manual/screenshots/AS-010-E02-duplicate-shipment-409.png)
+
+*A repeat shipment request for order 2 returned HTTP 409, consistent with the server's conditional processing-to-shipped state transition. The prior 303 and final state are separately recorded analyst observations.*
+
+**SM-001.** The altered data appeared in the cookie header. The public search term was Pocket Ruler. Protected requests with an invalid session returned 401 per the analyst. A regression now verifies both sides with one invalid cookie. AS-007 concerns separate searches where the analyst varied the query term.
+
+![Public search response with altered cookie](../evidence/manual/screenshots/SM-001-public-catalog-altered-cookie-200.png)
+
+*The public catalog returned HTTP 200 despite an altered session cookie. Unlike protected routes, this endpoint is intentionally available to unauthenticated visitors; the observation is expected and does not demonstrate token theft or injection.*
+
 ## Coverage and automated verification
 
 **Original baseline:** Codex recorded 38 passing pytest tests at revision b01e77e on macOS Python 3.12.14 (2.69 seconds quiet run, 2.77 seconds verbose run). The analyst separately reported 38 passing tests with Kali Python 3.14.8; a Kali terminal transcript was not supplied. These are independent from the manual HTTP results.
 
-The full case plan includes **AS-001, AS-007 and AS-009 through AS-012**, not executed as standalone manual cases. Several are covered by existing automated tests: unauthenticated route checks, fixed SQL/literal-search handling, local login admission budgets, conditional shipment transition and concurrency, invalid IDs/search length, cookie and cache settings. The complete verified run at f1d3d8f returned **42 passed in 3.00s**. See the [assertion mapping](../docs/assessment/asvs-traceability.csv) and [full transcript](../evidence/automated/milestone-3.txt). These six cases remain manually NOT TESTED. Local configuration tests cannot validate actual production TLS, proxy behavior or a deployed multi-worker limit.
+All twelve cases have scoped passing automated assertions. AS-009 remains the sole case without manual execution. The final regression run at `b8489c4` on macOS arm64 returned **43 passed in 2.98s**. [Assertion mapping](../docs/assessment/asvs-traceability.csv) · [Full transcript](../evidence/automated/final-review.txt)
 
 ## Confirmed vulnerabilities and residual risk
 

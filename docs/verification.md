@@ -45,3 +45,9 @@ Tested implementation `a33b185` on Apple Silicon with Python 3.12.14. A clean ch
 | Local throttle | Controlled-clock HTTP tests exhausted each allowance, observed 429 and Retry-After, then admitted a new request at 60 seconds. Throttled login skipped password verification. Refused allocations left the session row count unchanged. |
 
 The concurrency result covers two clients in one process on local SQLite. The rate tests verify admission rules and recovery, without measuring throughput. TLS, proxy behavior, distributed throttling and MFA have no deployment or test evidence in this milestone. [Configuration requirements and limits](access-control.md)
+
+## Milestone 3 final review
+
+On macOS arm64 with Python 3.12.14 and SQLite 3.53.1, the complete suite at `b8489c4b699fb7a701871d5fa1d7f84aa92a8932` returned **43 passed in 2.98s**. The added test uses one client with an invalid cookie, checks for the public Pocket Ruler result, then requests the private profile and receives 401. The earlier 42-test run and the 38-test baseline remain available in the evidence directory. [Final pytest transcript](../evidence/automated/final-review.txt) · [Evidence history](../evidence/README.md)
+
+The separate Kali assessment exercised eleven case IDs on `b01e77e`. AS-009 remains automated-only. [Manual register](../evidence/manual/analyst-observations.md) · [Case and requirement mapping](assessment/asvs-traceability.csv)

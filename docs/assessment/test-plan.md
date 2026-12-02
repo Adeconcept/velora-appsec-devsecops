@@ -1,6 +1,6 @@
 # Verification plan · analyst cases
 
-Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions below apply only to the observed comparisons. Six other manual cases remain NOT TESTED. The named pytest functions have [separate automated evidence](../../evidence/automated/milestone-3.txt); the ASVS mapping specifies exactly which assertions passed. Use PASS for a verified expectation, FAIL for an evidenced violation, INCONCLUSIVE for insufficient or conflicting evidence, NOT TESTED for pending work, and NOT APPLICABLE when the precondition is outside scope. Record subchecks separately where a case has partial coverage. [Baseline transcript](../../evidence/automated/baseline.txt) · [ASVS mapping](asvs-traceability.csv) · [WSTG v4.2 methods](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/)
+Cases cover selected controls on the merged baseline. Manual dispositions cover eleven cases at the scope stated below. AS-009 has automated coverage only. The named pytest functions have [separate automated evidence](../../evidence/automated/final-review.txt); the ASVS mapping specifies exactly which assertions passed. Use PASS for a verified expectation, FAIL for an evidenced violation, INCONCLUSIVE for insufficient or conflicting evidence, NOT TESTED for pending work, and NOT APPLICABLE when the precondition is outside scope. Record subchecks separately where a case has partial coverage. [Baseline transcript](../../evidence/automated/baseline.txt) · [ASVS mapping](asvs-traceability.csv) · [WSTG v4.2 methods](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/)
 
 ## AS-001 · Anonymous access
 
@@ -8,7 +8,7 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Default-deny role gate. Observe a fresh profile read; consult logged-out method matrix.
 - **Expected.** 401 and no account data.
 - **Trace.** ASVS 8.2.1 8.3.1. WSTG 4.5 Authorization. Source under `velora/`: access.check_access. Baseline: `test_logged_out_access`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-001-E01.
+- **Observed / disposition.** Manual PASS for the reported comparison. Analyst reports anonymous requests to private endpoints were denied. No standalone anonymous-request capture was supplied. [Evidence record](../../evidence/manual/analyst-observations.md)
 
 ## AS-002 · Customer ownership
 
@@ -56,7 +56,7 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Bound parameters and fixed SQL. Compare notebook, percent sign and an absent name; inspect query construction.
 - **Expected.** Notebook matches; literal % and absent name have zero matches.
 - **Trace.** ASVS 1.2.4. WSTG 4.7 Input validation. Source under `velora/`: catalog.index; db.connection. Baseline: `test_search`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-007-E01.
+- **Observed / disposition.** Manual PASS for the reported comparison. Analyst reports HTTP 200 for SQL-like search terms with no unexpected product disclosure or SQL errors. No raw search comparison was supplied. The catalog query binds q as a literal substring. [Evidence record](../../evidence/manual/analyst-observations.md)
 
 ## AS-008 · Contextual escaping
 
@@ -72,7 +72,7 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Independent admission budgets. Observe one failed sign-in and recovery to valid login; use clock-controlled tests for thresholds.
 - **Expected.** Generic failure; budgets enforce 10 checks and 20 allocations per rolling minute, then recover.
 - **Trace.** ASVS 6.1.1 6.3.1. WSTG 4.4 Authentication. Source under `velora/`: access.check_access, login; throttle.MinuteBudget.reserve. Baseline: `test_login_attempt_budget; test_anonymous_allocation_budget`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-009-E01.
+- **Observed / disposition.** Manual NOT TESTED. Automated PASS for the two local admission budgets and recovery.
 
 ## AS-010 · State transition
 
@@ -80,7 +80,7 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Conditional UPDATE on current status. Observe one shipment and owner view; consult duplicate and concurrent assertions.
 - **Expected.** One transition persists; repeat receives 409.
 - **Trace.** ASVS 2.3.1. WSTG 4.10 Business logic. Source under `velora/`: accounts.ship. Baseline: `test_admin_scope_and_transition; test_two_concurrent_ship_requests`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-010-E01.
+- **Observed / disposition.** Manual PASS for the reported comparison. Analyst reports an initial authorized 303. AS-010-E02 shows the subsequent order 2 shipment request returned 409. No separate initial response or final VC-1002 database read was supplied. [Evidence record](../../evidence/manual/analyst-observations.md)
 
 ## AS-011 · Errors and validation
 
@@ -88,7 +88,7 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Query limits and 404 handling. Compare an absent product and invalid search length; inspect returned body.
 - **Expected.** 404 or 400 as applicable; no traceback, query or private data.
 - **Trace.** ASVS 2.2.1 16.5.1. WSTG 4.8 Error handling. Source under `velora/`: catalog.detail, index; accounts.OrderIDConverter, order. Baseline: `test_detail; test_search_limit; test_unsupported_order_identifiers`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-011-E01.
+- **Observed / disposition.** Manual PASS for the reported comparison. Analyst reports expected errors for invalid identifiers and excessive search input without sensitive diagnostic disclosure. Exact manual statuses and standalone captures were not supplied. [Evidence record](../../evidence/manual/analyst-observations.md)
 
 ## AS-012 · Configuration
 
@@ -96,4 +96,4 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Cookie flags and cache policy. Observe headers and actual listener; compare HTTPS-mode header unit test.
 - **Expected.** HttpOnly and SameSite=Strict; account response no-store; local Secure exception documented.
 - **Trace.** ASVS 3.3.2 3.3.4. WSTG 4.2 Configuration; 4.6 Session management. Source under `velora/`: access.private_headers; __init__.create_app. Baseline: `test_https_cookie_configuration; test_session_rotation_and_revocation`.
-- **Observed / disposition.** NOT TESTED / NOT TESTED. Planned analyst evidence: AS-012-E01.
+- **Observed / disposition.** Manual PASS for the reported comparison. Analyst reports local cookie and cache settings matched expectations. No dedicated header comparison was supplied. Production HTTPS remains untested. [Evidence record](../../evidence/manual/analyst-observations.md)
