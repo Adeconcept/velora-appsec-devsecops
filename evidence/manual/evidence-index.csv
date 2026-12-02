@@ -1,0 +1,21 @@
+filename,source_timestamp,supported_claim,attachment_status,limitations
+AS-002-E01a-avery-own-200.png,12-01 at 20.56.10,"AS-002: Avery reads own order, HTTP 200",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-002-E01b-morgan-own-200.png,12-01 at 20.55.40,"AS-002: Morgan reads own order, HTTP 200",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-002-E02-cross-owner-404.png,12-01 at 20.54.37,"AS-002: Avery denied access to Morgan order, HTTP 404",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-003-E01-ops-queue-200.png,12-01 at 21.44.25,"AS-003: Operations can access admin queue, HTTP 200",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-003-E02-customer-admin-get-403.png,12-01 at 21.42.50,"AS-003: Customer denied admin queue, HTTP 403",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-003-E03-customer-ship-post-403.png,12-01 at 21.42.32,"AS-003: Customer denied shipping action, HTTP 403",INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-004-E01-profile-tamper-303.png,12-02 at 00.54.58,AS-004: Profile submission with extra fields returned HTTP 303,INCLUDED_IN_PACKAGE,"Screenshot excerpt, credentials not included in extracted image"
+AS-005-E02-old-session-replay-401.png,12-02 at 01.22.52,Analyst-labeled replay excerpt,INCLUDED_IN_PACKAGE,HTTP status line and replay sequence are not visible; 401 is analyst-reported
+AS-006-E01-valid-csrf-303.png,12-02 at 02.02.46,POST /profile returns 400 in visible response,INCLUDED_IN_PACKAGE,Image heading says valid 303. Cannot corroborate valid control or determine token condition.
+AS-006-E03-invalid-csrf-400.png,12-02 at 01.31.18,GET /profile returns 401 in visible response,INCLUDED_IN_PACKAGE,Image heading says invalid CSRF 400. Cannot corroborate profile POST or token condition.
+AS-004-E02-db-roles-unchanged.png,12-02 at 00.59.05,SQLite synthetic users retain customer and admin roles,INCLUDED_IN_PACKAGE,"Snapshot supports role column only, not necessarily every protected field"
+AS-003-S01-autorize-summary.png,12-02 at 01.16.25,Autorize Enforced summary for /admin/orders,INCLUDED_IN_PACKAGE,Do not treat extension label alone as the verified result
+AS-008-E04-profile-raw-escaped.png,12-02 at 02.24.36,AS-008: Stored profile raw HTML output escaping,INCLUDED_IN_PACKAGE,Reviewed marker encoded within sampled quoted attribute only
+AS-008-E01-catalog-raw-escaped.png,12-02 at 02.25.13,AS-008: Reflected search raw HTML output escaping,INCLUDED_IN_PACKAGE,Reviewed marker encoded within sampled quoted attribute only
+AS-008-E03-profile-browser-marker.png,12-02 at 02.25.40,Browser shows stored marker literally in profile field,INCLUDED_IN_PACKAGE,"Browser presentation supports, does not replace, raw HTTP response"
+AS-003-E04-vc1002-processing.png,,Fresh processing state after customer denied shipping,NOT_IN_PACKAGE,"A separate observed processing state was reported, but screenshot may not establish before/after sequence"
+AS-005-E01-profile-and-logout.png,,Working profile 200 and logout 303,NOT_IN_PACKAGE,Do not claim screenshot exists
+AS-005-E03-no-cookie-401.png,,Anonymous request without Cookie header,NOT_IN_PACKAGE,401 screenshot with Cookie header is not a no-cookie screenshot
+AS-006-E02-missing-csrf-400.png,,Missing CSRF parameter rejected,NOT_IN_PACKAGE,Only invalid-token screenshot identified
+AS-008-E02-catalog-dom-attribute.png,,Firefox Inspector evidence for catalog input,NOT_IN_PACKAGE,Raw catalog HTTP escaping capture exists

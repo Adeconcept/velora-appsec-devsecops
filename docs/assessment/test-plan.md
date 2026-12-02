@@ -1,6 +1,6 @@
 # Verification plan · analyst cases
 
-Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions below apply only to the observed comparisons. Six other manual cases remain NOT TESTED. The named pytest functions have separate automated evidence. Use PASS for a verified expectation, FAIL for an evidenced violation, INCONCLUSIVE for insufficient or conflicting evidence, NOT TESTED for pending work, and NOT APPLICABLE when the precondition is outside scope. Record subchecks separately where a case has partial coverage. [Baseline transcript](../../evidence/automated/baseline.txt) · [ASVS mapping](asvs-traceability.csv) · [WSTG v4.2 methods](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/)
+Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions below apply only to the observed comparisons. Six other manual cases remain NOT TESTED. The named pytest functions have [separate automated evidence](../../evidence/automated/milestone-3.txt); the ASVS mapping specifies exactly which assertions passed. Use PASS for a verified expectation, FAIL for an evidenced violation, INCONCLUSIVE for insufficient or conflicting evidence, NOT TESTED for pending work, and NOT APPLICABLE when the precondition is outside scope. Record subchecks separately where a case has partial coverage. [Baseline transcript](../../evidence/automated/baseline.txt) · [ASVS mapping](asvs-traceability.csv) · [WSTG v4.2 methods](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/)
 
 ## AS-001 · Anonymous access
 
@@ -64,7 +64,7 @@ Cases cover selected controls on the merged baseline. Checkpoint 2 dispositions 
 - **Control and method.** Jinja text and quoted attributes. Use inert punctuation; compare displayed value with encoded HTML.
 - **Expected.** Characters remain literal in the same field; no new markup.
 - **Trace.** ASVS 1.2.1. WSTG 4.7 Input validation. Source under `velora/`: catalog.index; accounts.profile; templates/catalog.html, profile.html. Baseline: `test_html_contexts; test_customer_boundary`.
-- **Observed / disposition.** INCONCLUSIVE for the scope described here. Mixed: catalog raw attribute and DOM PASS; stored profile showed no unintended em element, raw profile encoding INCONCLUSIVE. [Analyst record](../../evidence/manual/analyst-observations.md)
+- **Observed / disposition.** PASS for the tested catalog and stored-profile attributes. AS-008-E01 and AS-008-E04 show escaped raw values; AS-008-E03 illustrates the stored marker in the browser. [Analyst record](../../evidence/manual/analyst-observations.md)
 
 ## AS-009 · Login abuse controls
 

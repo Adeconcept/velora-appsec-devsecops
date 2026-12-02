@@ -25,7 +25,7 @@ python -m flask --app velora seed-accounts
 VELORA_HTTPS=0 python -m flask --app velora --no-debug run --no-reload --host 127.0.0.1 --port 5050
 ```
 
-The verified interpreter is Python 3.12.14 on macOS arm64. Kali compatibility is pending your setup check. Record the interpreter and test result. If venv creation, dependency installation or the baseline suite fails, keep that error and use a fresh Mac checkout with Python 3.12 and Burp plus its browser on the Mac; keep both listeners on Mac loopback. Keep the worksheet open separately since the tested baseline predates these documents.
+The verified interpreter is Python 3.12.14 on macOS arm64. The analyst subsequently ran the local application on Kali with Python 3.14.8. Record the interpreter and test result. If venv creation, dependency installation or the baseline suite fails, keep that error and use a fresh Mac checkout with Python 3.12 and Burp plus its browser on the Mac; keep both listeners on Mac loopback. Keep the worksheet open separately since the tested baseline predates these documents.
 
 Choose distinct synthetic passwords at the hidden prompts for avery@example.test, morgan@example.test and ops@example.test. Use separate browser profiles or isolated sessions labeled Avery, Morgan and Ops. Only these synthetic accounts belong in this assessment.
 

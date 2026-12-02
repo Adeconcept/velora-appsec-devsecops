@@ -4,6 +4,15 @@ A local Flask storefront for practicing application security engineering. Milest
 
 [Authorization matrix and design](docs/access-control.md) · [Catalog architecture](docs/architecture.md) · [Verification record](docs/verification.md) · [Working conventions](AGENTS.md)
 
+## Application security assessment
+
+Six manual Burp comparisons on the merged storefront assessed order ownership, administrator access, protected fields, logout, CSRF and HTML attribute encoding. The analyst reported no exploitable vulnerability in those comparisons. The evidence guide distinguishes the 15 retained excerpts from analyst-only state checks and identifies three caption discrepancies. The expanded local regression suite passed **42 tests in 3.00s**.
+
+- [Manual validation with screenshots](reports/manual-security-validation.md) · [Evidence index and missing captures](evidence/manual/README.md)
+- [STRIDE model](docs/assessment/threat-model.md) · [Secure code review](docs/assessment/secure-code-review.md) · [ASVS traceability](docs/assessment/asvs-traceability.csv)
+- [Session and role enforcement](velora/access.py) · [Order ownership and fulfillment](velora/accounts.py) · [Automated transcript](evidence/automated/milestone-3.txt)
+- [Technical assessment and limitations](reports/security-assessment.md) · [Executive summary](reports/executive-summary.md)
+
 ## Run on macOS
 
 Use Python 3.12 with pip. From the repository root, run:
