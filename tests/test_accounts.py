@@ -78,6 +78,16 @@ def test_logged_out_access(app, method, url):
     assert getattr(app.test_client(), method)(url).status_code == 401
 
 
+def test_invalid_cookie_public_and_private_access(app):
+    client = app.test_client()
+    client.set_cookie(COOKIE, "unrecognized-session")
+
+    catalog = client.get("/", query_string={"q": "Pocket Ruler"})
+    assert catalog.status_code == 200
+    assert b">Pocket Ruler</a>" in catalog.data
+    assert client.get("/profile").status_code == 401
+
+
 @pytest.mark.parametrize(("name", "own", "other", "total"), [
     ("avery", 1, 2, "€17.00"), ("morgan", 2, 1, "€24.00"),
 ])
