@@ -8,7 +8,8 @@
 | GET /orders | 401 | List own references, dates and statuses | 403 |
 | GET /orders/&lt;id&gt; | 401 | Read own order and lines. Any other ID returns 404 | 403 |
 | GET /admin/orders | 401 | 403 | List fulfillment references, dates and statuses across accounts |
-| POST /admin/orders/&lt;id&gt;/ship | 401 | 403 | Move one processing order to shipped. Other submitted fields are ignored. A repeat returns 409 |
+| GET /admin/orders/&lt;id&gt;/history | 401 | 403 | Read recorded transitions for one existing order. An unknown order returns 404. |
+| POST /admin/orders/&lt;id&gt;/ship | 401 | 403 | Move one processing order to shipped and append its audit event atomically. Other submitted fields are ignored. A repeat returns 409 |
 | POST /logout | 401 | Revoke current session | Revoke current session |
 
 Every permitted POST requires a CSRF token tied to the current session, including the anonymous login form. Missing or unrelated tokens return 400. Each endpoint on the account blueprint needs an explicit entry in the role policy. A missing entry denies access.

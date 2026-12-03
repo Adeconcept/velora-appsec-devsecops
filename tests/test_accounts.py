@@ -4,6 +4,7 @@ import secrets
 import shutil
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, UTC
 from threading import Barrier
 
 import pytest
@@ -72,10 +73,14 @@ def test_failed_login(app, email):
 
 @pytest.mark.parametrize(("method", "url"), [
     ("get", "/profile"), ("post", "/profile"), ("get", "/orders"), ("get", "/orders/1"),
-    ("get", "/admin/orders"), ("post", "/admin/orders/1/ship"), ("post", "/logout"),
+    ("get", "/admin/orders"), ("get", "/admin/orders/1/history"), ("post", "/admin/orders/1/ship"), ("post", "/logout"),
 ])
 def test_logged_out_access(app, method, url):
     assert getattr(app.test_client(), method)(url).status_code == 401
+    if url.endswith("/ship"):
+        with app.app_context():
+            assert connection().execute("SELECT status FROM orders WHERE id=1").fetchone()[0] == "processing"
+            assert connection().execute("SELECT count(*) FROM order_transition_events").fetchone()[0] == 0
 
 
 def test_invalid_cookie_public_and_private_access(app):
@@ -100,6 +105,7 @@ def test_customer_boundary(app, seeded, name, own, other, total):
     absent = client.get("/orders/999")
     assert denied.status_code == absent.status_code == 404 and denied.data == absent.data
     assert client.get("/admin/orders").status_code == 403
+    assert client.get(f"/admin/orders/{own}/history").status_code == 403
     assert client.post(f"/admin/orders/{own}/ship", data={"csrf": token, "role": "admin"}).status_code == 403
     response = client.post("/profile", data={"csrf": token, "display_name": "A & B",
                                              "user_id": other, "role": "admin", "email": "x@example.test"})
@@ -109,6 +115,7 @@ def test_customer_boundary(app, seeded, name, own, other, total):
         rows = connection().execute("SELECT * FROM users ORDER BY id").fetchall()
         assert rows[own-1]["email"] == f"{name}@example.test" and rows[own-1]["role"] == "customer"
         assert rows[other-1]["display_name"] != "A & B"
+        assert connection().execute("SELECT count(*) FROM order_transition_events").fetchone()[0] == 0
         assert connection().execute("SELECT status FROM orders WHERE id=?", (own,)).fetchone()[0] == "processing"
 
 
@@ -124,6 +131,10 @@ def test_admin_scope_and_transition(app, seeded):
     assert all(value in detail for value in ("shipped", "VC-1001", "€17.00"))
     assert admin.post("/admin/orders/1/ship", data={"csrf": token}).status_code == 409
     assert admin.post("/admin/orders/999/ship", data={"csrf": token}).status_code == 404
+    with app.app_context():
+        assert [tuple(row) for row in connection().execute(
+            "SELECT order_id, event_type FROM order_transition_events"
+        )] == [(1, "shipment")]
 
 
 @pytest.mark.parametrize("foreign", [False, True])
@@ -139,6 +150,7 @@ def test_csrf_for_all_writes(app, seeded, foreign):
     assert b"Operations" in admin.get("/profile").data
     with app.app_context():
         assert connection().execute("SELECT status FROM orders WHERE id=1").fetchone()[0] == "processing"
+        assert connection().execute("SELECT count(*) FROM order_transition_events").fetchone()[0] == 0
 
 
 def test_session_rotation_and_revocation(app, seeded):
@@ -197,6 +209,7 @@ def test_live_role_demotion(app, seeded):
     assert admin.get("/profile").status_code == 200
     assert admin.get("/admin/orders").status_code == 403
     assert admin.post("/admin/orders/1/ship", data={"csrf": token}).status_code == 403
+    assert admin.get("/admin/orders/1/history").status_code == 403
     orders = admin.get("/orders")
     assert orders.status_code == 200 and b"No orders yet" in orders.data
     with app.app_context():
@@ -208,6 +221,7 @@ def test_unsupported_order_identifiers(app, seeded):
     admin, token = sign_in(app, "ops", seeded)
     for value in ("abc", "-1", "1.5", "0", str(2**63), "9" * 4500):
         assert customer.get(f"/orders/{value}").status_code == 404
+        assert admin.get(f"/admin/orders/{value}/history").status_code == 404
         assert admin.post(f"/admin/orders/{value}/ship", data={"csrf": token}).status_code == 404
     with app.app_context():
         assert connection().execute("SELECT count(*) FROM orders WHERE status='shipped'").fetchone()[0] == 0
@@ -226,6 +240,9 @@ def test_two_concurrent_ship_requests(app, seeded):
         assert sorted(pool.map(ship, sessions)) == [303, 409]
     with app.app_context():
         assert connection().execute("SELECT status FROM orders WHERE id=1").fetchone()[0] == "shipped"
+        assert [row["order_id"] for row in connection().execute(
+            "SELECT order_id FROM order_transition_events"
+        )] == [1]
 
 
 def test_anonymous_allocation_budget(app, monkeypatch):
@@ -332,3 +349,68 @@ def test_browser_headers_on_fulfillment(app, seeded):
     url = "/admin/orders/1/ship"
     assert_browser_headers(admin.post(url, data={"csrf": token}), 303)
     assert_browser_headers(admin.post(url, data={"csrf": token}), 409)
+
+
+def test_shipment_attribution_and_private_history(app, seeded):
+    # Use a second administrator so a fixed Operations ID cannot pass the test.
+    with app.app_context(), connection() as db:
+        db.execute("UPDATE users SET role='admin' WHERE email='morgan@example.test'")
+        actor_id = db.execute("SELECT id FROM users WHERE email='morgan@example.test'").fetchone()[0]
+    admin, token = sign_in(app, "morgan", seeded)
+    history_url = "/admin/orders/1/history"
+    assert history_url.encode() in admin.get("/admin/orders").data
+    assert b"No recorded fulfillment events" in admin.get(history_url).data
+    assert admin.get("/admin/orders/999/history").status_code == 404
+    claims = {"actor_id": "999", "role": "customer", "occurred_at": "1970-01-01T00:00:00Z",
+              "previous_status": "shipped", "new_status": "processing", "event_type": "cancel"}
+    # Use the same database clock and precision on both sides of the HTTP request.
+    clock_sql = "SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
+    with app.app_context():
+        start = connection().execute(clock_sql).fetchone()[0]
+    result = admin.post("/admin/orders/1/ship", data={"csrf": token, **claims})
+    assert result.status_code == 303 and result.location == "/admin/orders"
+    with app.app_context(), connection() as db:
+        event, = db.execute("SELECT * FROM order_transition_events").fetchall()
+        assert event["order_id"] == 1 and event["actor_id"] == actor_id
+        assert (event["event_type"], event["previous_status"], event["new_status"]) == (
+            "shipment", "processing", "shipped"
+        )
+        assert event["occurred_at"].endswith("Z")
+        occurred = datetime.fromisoformat(event["occurred_at"])
+        assert occurred.tzinfo == UTC
+        assert start <= event["occurred_at"] <= db.execute(clock_sql).fetchone()[0]
+        assert db.execute("SELECT status FROM orders WHERE id=1").fetchone()[0] == "shipped"
+        password_hash = db.execute("SELECT password_hash FROM users WHERE id=?", (actor_id,)).fetchone()[0]
+    response = admin.get(history_url)
+    assert_browser_headers(response, 200)
+    assert response.cache_control.no_store
+    page = response.get_data(as_text=True)
+    for value in ("VC-1001", f"Event {event['id']}", "shipment", "processing → shipped",
+                  f"Administrator #{actor_id}", event["occurred_at"]):
+        assert value in page
+    for private in (token, admin.get_cookie(COOKIE).value, password_hash, "@example.test"):
+        assert private not in page
+    assert b"No recorded fulfillment events" in admin.get("/admin/orders/2/history").data
+    customer, _ = sign_in(app, "avery", seeded)
+    assert customer.get(history_url).status_code == 403
+    assert app.test_client().get(history_url).status_code == 401
+    for method in (admin.post, admin.patch, admin.delete):
+        assert method(history_url).status_code == 405
+
+
+def test_audit_insert_failure_rolls_back_shipment(app, seeded):
+    admin, token = sign_in(app, "ops", seeded)
+    with app.app_context(), connection() as db:
+        db.execute("CREATE TRIGGER reject_test_event BEFORE INSERT ON order_transition_events "
+                   "BEGIN SELECT RAISE(ABORT, 'fixture insert failure'); END")
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+    response = admin.post("/admin/orders/1/ship", data={"csrf": token})
+    assert response.status_code == 500
+    assert b"fixture insert failure" not in response.data
+    with app.app_context(), connection() as db:
+        assert db.execute("SELECT status FROM orders WHERE id=1").fetchone()[0] == "processing"
+        assert db.execute("SELECT count(*) FROM order_transition_events").fetchone()[0] == 0
+        db.execute("DROP TRIGGER reject_test_event")
+    assert admin.post("/admin/orders/1/ship", data={"csrf": token}).status_code == 303
+    with app.app_context():
+        assert connection().execute("SELECT count(*) FROM order_transition_events").fetchone()[0] == 1

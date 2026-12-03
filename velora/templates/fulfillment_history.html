@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Fulfillment history · {{ order.reference }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('account.fulfillment') }}">Manage fulfillment</a>
+<h1>Fulfillment history for {{ order.reference }}</h1>
+<ul>
+{% for event in events %}
+  <li><section>
+    <strong>Event {{ event.id }} · {{ event.event_type }}</strong>
+    <p>{{ event.previous_status }} → {{ event.new_status }}</p>
+    <p>Administrator #{{ event.actor_id }} · <time datetime="{{ event.occurred_at }}">{{ event.occurred_at }}</time></p>
+  </section></li>
+{% else %}
+  <li>No recorded fulfillment events.</li>
+{% endfor %}
+</ul>
+{% endblock %}
