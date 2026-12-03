@@ -286,3 +286,49 @@ def test_stored_profile_attribute_encoding(app, seeded):
     assert page.status_code == 200
     assert b'name="display_name" value="&lt;em&gt;Velora&lt;/em&gt; &amp; &#34;Ink&#34;"' in page.data
     assert marker.encode() not in page.data
+
+
+def assert_browser_headers(response, status, mimetype="text/html"):
+    assert response.status_code == status
+    assert response.mimetype == mimetype
+    # Inspect the wire values independently of the application's policy definition.
+    assert response.headers.getlist("Content-Security-Policy") == [
+        "default-src 'none'; style-src 'self'; base-uri 'none'; "
+        "form-action 'self'; frame-ancestors 'none'"
+    ]
+    assert response.headers.getlist("X-Frame-Options") == ["DENY"]
+    assert response.headers.getlist("X-Content-Type-Options") == ["nosniff"]
+
+
+@pytest.mark.parametrize(("path", "status"), [
+    ("/", 200), ("/?q=notebook", 200), ("/products/1", 200),
+    ("/login", 200), ("/profile", 401), ("/missing-page", 404),
+])
+def test_browser_headers_on_guest_responses(app, path, status):
+    assert_browser_headers(app.test_client().get(path), status)
+
+
+def test_browser_headers_on_stylesheet(app):
+    response = app.test_client().get("/static/catalog.css")
+    assert_browser_headers(response, 200, "text/css")
+    assert not response.cache_control.no_store
+
+
+def test_browser_headers_on_customer_responses(app, seeded):
+    customer, token = sign_in(app, "avery", seeded)
+    profile = customer.get("/profile")
+    assert_browser_headers(profile, 200)
+    assert profile.cache_control.no_store
+    assert_browser_headers(customer.get("/admin/orders"), 403)
+    assert_browser_headers(customer.post("/profile"), 400)
+    saved = customer.post("/profile", data={"display_name": "Avery", "csrf": token})
+    assert_browser_headers(saved, 303)
+    assert saved.location == "/profile"
+
+
+def test_browser_headers_on_fulfillment(app, seeded):
+    admin, token = sign_in(app, "ops", seeded)
+    assert_browser_headers(admin.get("/admin/orders"), 200)
+    url = "/admin/orders/1/ship"
+    assert_browser_headers(admin.post(url, data={"csrf": token}), 303)
+    assert_browser_headers(admin.post(url, data={"csrf": token}), 409)
