@@ -34,23 +34,25 @@ The CI run on the revision used for the Firefox assessment also passed all five 
 
 ## Kali Firefox manual results
 
-**The analyst reported PASS for all nine cases on the local storefront.** The tested Firefox workflows remained functional under the new CSP on Kali Linux at commit `9c4daba8c544aed05596ab40687ebc562ebd657a`. The table records the analyst’s written results. The exact Firefox version is pending. [Tested revision](https://github.com/Adeconcept/velora-appsec-devsecops/commit/9c4daba8c544aed05596ab40687ebc562ebd657a)
+The analyst reported **PASS for F01–F09** on Kali Linux using Firefox against the local app at `127.0.0.1:5051`. The tested workflows remained functional under the enforced CSP. The analyst identified application commit `9c4daba8c544aed05596ab40687ebc562ebd657a`. Later documentation commits publish the evidence. The screenshots do not display the commit or Firefox version. [Tested revision](https://github.com/Adeconcept/velora-appsec-devsecops/commit/9c4daba8c544aed05596ab40687ebc562ebd657a) · [Supplied screenshot captions](../evidence/manual/milestone-5/README.md) · [Evidence index by test ID](../evidence/manual/milestone-5/evidence-index.csv)
 
-| ID | Browser workflow | Analyst result |
+| Test | Analyst result | What the retained screenshots establish |
 |---|---|---|
-| F01 | Catalog styling | PASS |
-| F02 | Search and product details | PASS |
-| F03 | Customer authentication | PASS |
-| F04 | Profile modification | PASS |
-| F05 | Customer order access | PASS |
-| F06 | Administrator fulfillment | PASS |
-| F07 | Order-state persistence | PASS |
-| F08 | Expired or absent session | PASS |
-| F09 | Browser policy compatibility | PASS |
+| F01 · Catalog styling | PASS | Public catalog returned 200. The fulfillment capture shows the shared stylesheet returning 200 and visible styling on that page. |
+| F02 · Search and product details | PASS | Analyst report only. |
+| F03 · Customer authentication | PASS | Firefox Network lists `POST /login` returning 303. |
+| F04 · Profile modification | PASS | `POST /profile` returned 303. Persistence of the edited name after reload is analyst-reported. |
+| F05 · Customer order access | PASS | Analyst report only. |
+| F06 · Administrator fulfillment | PASS | `POST /admin/orders/1/ship` returned 303. The queue returned 200 and displayed VC-1001 as shipped and VC-1002 as processing. |
+| F07 · Order-state persistence | PASS | The administrator queue shows the shipped state. The customer's read-back after a fresh login is analyst-reported. |
+| F08 · Expired or absent session | PASS | A request without a session returned 401. Firefox shows the unauthorized profile page and a logout POST returning 303. The captures do not time an idle expiration. |
+| F09 · Browser policy compatibility | PASS | The stylesheet loaded and the form submissions returned redirects. Firefox Network marked the favicon request as blocked by CSP. |
 
-**Evidence limits.** The analyst supplied case outcomes only. Screenshots, sanitized response headers and per-request HTTP statuses are pending for F01–F09. No capture is available to match to a test ID. F08 groups expired or absent sessions and the submission does not identify which condition was exercised. F09 establishes the reported functional result. Console warning details and deviations were unspecified. The HTTP statuses in the automated verification section come from pytest and the passive scan.
+**HTTP header evidence.** The terminal capture shows the full enforced CSP, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff` on both the public catalog 200 and private profile 401. The private response also carries `Cache-Control: no-store`. [Public and private response headers](../evidence/manual/milestone-5/M5-F01-F08-terminal-public-200-private-401-headers.webp)
 
-**Review scope.** The manual results support the tested workflows in this Kali Firefox environment. The scan comparison covers four public GETs. Private-route and error-response header assertions come from pytest. The development server’s version disclosure and informational search reflection remain recorded above. Production transport, proxy behavior and other browsers remain outside this assessment.
+**Browser observation.** On the tested origin, Firefox Network labels `favicon.ico` as blocked by CSP. The policy's `default-src 'none'` applies to images, and the storefront has no required favicon. The block was nonblocking for the tested workflows. The screenshots show the Network panel only, so the complete Console warning history is unknown. [Login, profile and logout capture](../evidence/manual/milestone-5/M5-F03-F04-F08-firefox-login-profile-logout-statuses.webp) · [Fulfillment and stylesheet capture](../evidence/manual/milestone-5/M5-F06-firefox-fulfillment-303-shipped-css-200.webp)
+
+**Review scope.** These observations apply to the analyst’s Kali Firefox session. The passive ZAP comparison covers four public GETs. Pytest independently exercises response headers and private workflows, including deterministic session expiry. Production transport, proxy behavior and other browsers remain outside this assessment.
 
 ### Reproducing the Firefox check
 

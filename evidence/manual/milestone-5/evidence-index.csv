@@ -1,0 +1,10 @@
+test_id,scenario,evidence_files,evidence_status,what_is_visible_and_limits
+F01,Catalog styling and security headers,M5-F01-F08-terminal-public-200-private-401-headers.webp; M5-F06-firefox-fulfillment-303-shipped-css-200.webp,DIRECT/PARTIAL,"Terminal shows GET / 200 and CSP, X-Frame-Options DENY, nosniff; browser shows styled admin view and CSS 200."
+F02,Search and product details,,ANALYST_REPORTED_ONLY,User marked PASS; no screenshot of search or product page provided in this batch.
+F03,Customer login,M5-F03-F04-F08-firefox-login-profile-logout-statuses.webp,DIRECT/PARTIAL,Firefox Network visibly shows POST /login 303. Authenticated profile view itself not displayed.
+F04,Profile modification,M5-F03-F04-F08-firefox-login-profile-logout-statuses.webp,DIRECT/PARTIAL,"Firefox Network visibly shows POST /profile 303, not the updated display-name persisted after reload."
+F05,Customer order access,,ANALYST_REPORTED_ONLY,User marked PASS; no customer order detail screenshot supplied.
+F06,Administrator fulfillment,M5-F06-firefox-fulfillment-303-shipped-css-200.webp,DIRECT,"Firefox Network shows POST ship 303, GET /admin/orders 200, and admin queue VC-1001 shipped."
+F07,Customer order-state persistence,,ANALYST_REPORTED_ONLY,"User marked PASS; screenshot is admin queue, not Avery detail after fresh login."
+F08,Unauthenticated profile denied,M5-F01-F08-terminal-public-200-private-401-headers.webp; M5-F03-F04-F08-firefox-login-profile-logout-statuses.webp,DIRECT,curl reports GET /profile 401 with three policy headers and Cache-Control no-store; Firefox page is Unauthorized and Network records 401. Does not independently prove a measured idle expiry.
+F09,Browser policy compatibility,M5-F03-F04-F08-firefox-login-profile-logout-statuses.webp; M5-F06-firefox-fulfillment-303-shipped-css-200.webp,PARTIAL/WARNING,"Core browser functionality observed, CSS 200. Network records favicon.ico blocked by CSP. No Console error-detail capture; do not state zero CSP warnings."
