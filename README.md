@@ -4,6 +4,10 @@ A local Flask storefront for practicing application security engineering. Milest
 
 [Authorization matrix and design](docs/access-control.md) · [Catalog architecture](docs/architecture.md) · [Verification record](docs/verification.md) · [Working conventions](AGENTS.md)
 
+## Browser security hardening
+
+Velora applies a restrictive Content Security Policy, denies framing and sets nosniff across storefront responses. The case study compares the same passive catalog scan before and after the change and traces the remaining alerts to their scope. [Milestone 5 case study and browser checklist](reports/milestone-5-browser-hardening.md)
+
 ## DevSecOps verification
 
 Pull requests to `main` run the Flask security regressions, audit pinned Python dependencies, review dependency changes, analyze Python with CodeQL and check public catalog responses with passive ZAP rules. The first rollout identified an affected pytest dependency and a gap in audit inventory coverage. Both corrections have hosted evidence. Maintainers use the documented gate to review failures and scanner alerts. The active main-branch ruleset requires an up-to-date PR with all five checks passing and blocks force pushes. The Milestone 4 reference run passed 43 tests in 3.71s, verified 12 dependency pins and reported five ZAP rule types.
