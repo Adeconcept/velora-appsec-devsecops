@@ -14,9 +14,9 @@ The repository maintainer owns the merge decision. Inspect the checks on the lat
 
 ## GitHub enforcement status
 
-**Job failure propagation is implemented. Branch-level enforcement is incomplete.** The current repository had no active ruleset. An import targeting only `refs/heads/main` reached the owner reauthentication step before GitHub could save it. Until activation, review the required checks manually and hold any PR with a missing or failed result.
+**GitHub enforces the gate on `refs/heads/main`.** The active branch ruleset **Velora main security checks** (ID 28656753) requires a pull request and blocks force pushes. Its strict status-check rule requires the PR branch to be up to date with `main`. All five job contexts in the first five rows above are bound to GitHub Actions (integration ID 15368). The minimum approving-review count is zero. The maintainer still owns alert triage and the decision to merge. [Live ruleset](https://github.com/Adeconcept/velora-appsec-devsecops/rules/28656753) · [Ruleset API record](https://api.github.com/repos/Adeconcept/velora-appsec-devsecops/rulesets/28656753) · [Repository policy configuration](main-checks.json)
 
-To activate the prepared policy, open **Settings → Rulesets → New ruleset → Import a ruleset** and select [main-checks.json](main-checks.json). Review **Active**, target **main**, empty bypass list, **Require a pull request before merging**, and **Require status checks to pass** with the branch up to date. Require these five contexts from GitHub Actions: `Security regressions`, `Python dependency audit`, `PR dependency review`, `Python CodeQL`, `Passive catalog scan`. Choose **Create** and complete GitHub’s owner verification. Confirm the saved ruleset and its required checks in the PR merge box. No minimum reviewer count is encoded for this solo portfolio. [Repository rulesets](https://github.com/Adeconcept/velora-appsec-devsecops/settings/rules)
+All five jobs passed in the [Milestone 4 reference run](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985521399). The required passive scan still reported five rule types. The ruleset requires successful job execution. The review decisions in the table apply to the alerts those jobs produce.
 
 ## Triage and exceptions
 

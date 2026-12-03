@@ -6,9 +6,9 @@ A local Flask storefront for practicing application security engineering. Milest
 
 ## DevSecOps verification
 
-Pull requests to `main` run the Flask security regressions, audit pinned Python dependencies, review dependency changes, analyze Python with CodeQL and check public catalog responses with passive ZAP rules. The first rollout identified an affected pytest dependency and a gap in audit inventory coverage. Both corrections have hosted evidence. Maintainers use the documented gate to review failures and scanner alerts. Activating required checks on `main` still needs repository-owner verification.
+Pull requests to `main` run the Flask security regressions, audit pinned Python dependencies, review dependency changes, analyze Python with CodeQL and check public catalog responses with passive ZAP rules. The first rollout identified an affected pytest dependency and a gap in audit inventory coverage. Both corrections have hosted evidence. Maintainers use the documented gate to review failures and scanner alerts. The active main-branch ruleset requires an up-to-date PR with all five checks passing and blocks force pushes. The Milestone 4 reference run passed 43 tests in 3.71s, verified 12 dependency pins and reported five ZAP rule types.
 
-[Successful GitHub Actions run](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985081047) · [Technical report and findings](reports/milestone-4-security-automation.md) · [Security gate policy](docs/devsecops/security-gate-policy.md) · [Threat-to-check matrix](docs/devsecops/threat-to-check-matrix.md)
+[Successful GitHub Actions run](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985521399) · [Technical report and findings](reports/milestone-4-security-automation.md) · [Security gate policy](docs/devsecops/security-gate-policy.md) · [Threat-to-check matrix](docs/devsecops/threat-to-check-matrix.md) · [Milestone 5 hardening plan](docs/devsecops/milestone-5-header-hardening.md)
 
 ## Milestone 3 assessment · complete
 

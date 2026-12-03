@@ -11,7 +11,7 @@
       "rule": "10020",
       "name": "Missing Anti-clickjacking Header",
       "risk": "Medium (Medium)",
-      "count": "3"
+      "count": "2"
     },
     {
       "rule": "10036",

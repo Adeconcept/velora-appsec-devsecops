@@ -1,6 +1,6 @@
 # Milestone 3 threats and CI checks
 
-The assessment identifiers refer to the [ASVS traceability register](../assessment/asvs-traceability.csv) and [STRIDE model](../assessment/threat-model.md). Every named pytest function runs through the normal application boundary in the [regression job](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46984322608/job/143833753768). The manual evidence stays tied to the Milestone 3 revision.
+The assessment identifiers refer to the [ASVS traceability register](../assessment/asvs-traceability.csv) and [STRIDE model](../assessment/threat-model.md). Every named pytest function runs through the normal application boundary in the [regression job](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985521399/job/143838059114). The manual evidence stays tied to the Milestone 3 revision.
 
 | Threat and affected business operation | CI evidence | What remains outside the check |
 |---|---|---|
