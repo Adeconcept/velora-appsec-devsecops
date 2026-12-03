@@ -14,7 +14,7 @@ The Flask factory sets these headers in one application-wide response hook. That
 
 A report-only CSP would collect observations without enforcing the restrictions. The narrow resource inventory supports direct enforcement and a focused browser compatibility check. Jinja escaping still protects the reflected search value, and server-side authorization and CSRF checks still govern state changes. [Templates](../velora/templates) · [Stylesheet](../velora/static/catalog.css)
 
-## Verification
+## Automated verification
 
 Nine new pytest cases first failed against the merged Milestone 4 factory because the CSP header was absent. With the hook installed, a fresh local environment using Python 3.12.14 and the pinned pytest 9.0.3 passed `python -m pip check` and returned **52 passed in 3.43s** from `python -m pytest -q`. This includes the original 43 tests. The new cases check one value per header on the catalog, search, product, login, stylesheet, customer profile, fulfillment queue, form redirects and 400/401/403/404/409 responses. They also check media types and private versus static cache behavior. Existing cases verify cookie rotation, CSRF, ownership and shipment persistence. [Regression tests](../tests/test_accounts.py)
 
@@ -30,7 +30,29 @@ The reference run tested PR head `82cadf2adef1bcb1fa479d8725c76fe61540ac3d`. The
 
 The repeat report contained only the last two rule IDs. Zero means the rule was absent from the completed report for this sample. The targeted pytest assertions now fail a PR if an expected header changes. No scan rules or routes were altered. [Before JSON](../evidence/automated/milestone-4/zap-summary.json) · [After JSON](../evidence/automated/milestone-5/zap-summary.json) · [Catalog escaping tests](../tests/test_catalog.py) · [Prior manual encoding evidence](manual-security-validation.md)
 
-## Kali Firefox compatibility check · pending analyst evidence
+The CI run on the revision used for the Firefox assessment also passed all five required jobs. Pytest recorded **52 passed in 6.52s**, and the passive scan again reported four server-version instances and one reflected attribute. [CI on the analyst-tested revision](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47131085365)
+
+## Kali Firefox manual results
+
+**The analyst reported PASS for all nine cases on the local storefront.** The tested Firefox workflows remained functional under the new CSP on Kali Linux at commit `9c4daba8c544aed05596ab40687ebc562ebd657a`. The table records the analyst’s written results. The exact Firefox version is pending. [Tested revision](https://github.com/Adeconcept/velora-appsec-devsecops/commit/9c4daba8c544aed05596ab40687ebc562ebd657a)
+
+| ID | Browser workflow | Analyst result |
+|---|---|---|
+| F01 | Catalog styling | PASS |
+| F02 | Search and product details | PASS |
+| F03 | Customer authentication | PASS |
+| F04 | Profile modification | PASS |
+| F05 | Customer order access | PASS |
+| F06 | Administrator fulfillment | PASS |
+| F07 | Order-state persistence | PASS |
+| F08 | Expired or absent session | PASS |
+| F09 | Browser policy compatibility | PASS |
+
+**Evidence limits.** The analyst supplied case outcomes only. Screenshots, sanitized response headers and per-request HTTP statuses are pending for F01–F09. No capture is available to match to a test ID. F08 groups expired or absent sessions and the submission does not identify which condition was exercised. F09 establishes the reported functional result. Console warning details and deviations were unspecified. The HTTP statuses in the automated verification section come from pytest and the passive scan.
+
+**Review scope.** The manual results support the tested workflows in this Kali Firefox environment. The scan comparison covers four public GETs. Private-route and error-response header assertions come from pytest. The development server’s version disclosure and informational search reflection remain recorded above. Production transport, proxy behavior and other browsers remain outside this assessment.
+
+### Reproducing the Firefox check
 
 Use a fresh checkout and its disposable synthetic database so the shipment check leaves your earlier evidence database intact. In Kali, with a Python interpreter that supports the pinned requirements, run the following in a terminal.
 
@@ -38,6 +60,7 @@ Use a fresh checkout and its disposable synthetic database so the shipment check
 review_dir=$(mktemp -d)
 git clone --branch feature/milestone-5-header-hardening --single-branch https://github.com/Adeconcept/velora-appsec-devsecops.git "$review_dir/velora"
 cd "$review_dir/velora"
+git switch --detach 9c4daba8c544aed05596ab40687ebc562ebd657a
 git rev-parse HEAD
 python3 -m venv .venv
 . .venv/bin/activate
@@ -55,5 +78,3 @@ Choose fresh synthetic passwords at the hidden prompts. In Firefox, open Develop
 3. Choose **My account**, sign in as `avery@example.test` and save a new synthetic display name. Check that the normal login and save POSTs each redirect with 303 and that reloading the profile retains the edit. Open **My orders**, inspect VC-1001 and sign out.
 4. Sign in as `ops@example.test`, open **Manage fulfillment** and mark VC-1001 shipped in this disposable database. Check for the 303 and the updated queue. Sign out, sign back in as Avery and confirm the order detail shows **shipped**.
 5. Sign out and open `/profile` directly. Check for 401 and the three policy headers. Record the commit SHA, Firefox version, observed statuses, CSS and form behavior and any CSP or MIME console messages. Share only sanitized excerpts, omitting cookies, passwords, form tokens and request bodies. Stop the local server with Ctrl-C.
-
-Firefox rendering and form compatibility remain pending until the analyst supplies observations. The hosted passive scan covers four public GETs. Pytest supplies separate evidence for private routes, error responses and state transitions. Production TLS, proxy behavior and server headers require a real serving layer.
