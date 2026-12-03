@@ -6,7 +6,7 @@ A local Flask storefront for practicing application security engineering. Milest
 
 ## Auditable fulfillment
 
-An authorized shipment commits the status change and one event with the operator account, transition and UTC time. Administrators can inspect history from the fulfillment queue. The case study covers rollback, concurrent requests and upgrading existing orders. [Engineering case study and verification](reports/milestone-6-fulfillment-auditability.md) · [Shipment transaction and history route](velora/accounts.py) · [Security regression tests](tests/test_accounts.py)
+An authorized shipment commits the status change and one event with the operator account, transition and UTC time. Administrators can inspect history from the fulfillment queue. The case study covers rollback, concurrent requests and upgrading existing orders. [Engineering case study and verification](reports/milestone-6-fulfillment-auditability.md) · [Shipment transaction and history route](velora/accounts.py) · [Security regression tests](tests/test_accounts.py) · [Hosted verification](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47182508658)
 
 ## Browser security hardening
 
