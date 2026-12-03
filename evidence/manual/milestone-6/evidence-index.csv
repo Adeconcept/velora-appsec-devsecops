@@ -1,0 +1,7 @@
+case_id,filename,test,what_the_image_actually_proves,verification_status
+M6-01,M6-01-authorized-shipment-303-redacted.webp,M6-01 authorized shipment,HTTP POST /admin/orders/1/ship returned 303 on the loopback test application. Cookie and CSRF values redacted.,SCREENSHOT_VERIFIED
+M6-05,M6-05-admin-queue-200-redacted.webp,M6-05 admin queue,"An authenticated GET /admin/orders returned 200. HTTP history also lists GET /admin/orders/1/history and GET /admin/orders/2/history with 200, but the selected screenshot does not display either history body.",HTTP_STATUS_SCREENSHOT_VERIFIED
+M6-06,M6-06-sqlite-actor-attribution.webp,M6-06 persisted audit attribution,"SQLite query returned event_id=1 for VC-1001 with actor_id=3, actor_email=ops@example.test, processing to shipped and occurred_at=2026-12-03T19:24:57.892Z.",SCREENSHOT_VERIFIED
+M6-02,,Duplicate shipment replay,Analyst reports completing the expected test. No standalone legible 409 replay screenshot was provided in this submission.,ANALYST_REPORTED_ONLY
+M6-03,,Customer shipment denial,Analyst reports completing the expected test. Customer 403 and unchanged VC-1002 state are not individually captured in these three screenshots.,ANALYST_REPORTED_ONLY
+M6-04,,Customer and guest audit-history denial,Analyst reports completing the expected test. Customer 403 and guest 401 are not individually captured in these three screenshots.,ANALYST_REPORTED_ONLY

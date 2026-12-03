@@ -33,7 +33,17 @@ On Python 3.12.14 with pytest 9.0.3, `python -m pytest -q` returned **56 passed 
 
 On implementation head `3769620f7d6ee00f516ea53e9fc9f2d5a10dc798`, the GitHub-hosted regression job recorded **56 passed in 4.69s**. All five required jobs passed, including the Python dependency audit, PR dependency review, Python CodeQL and passive catalog scan. [Workflow run](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47182508658) · [Hosted regression results](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47182508658/job/144525368292) · [Public catalog scan](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47182508658/job/144525367860)
 
-**Manual verification is pending.** The Kali worksheet lists the authorized, repeated and denied actions and pairs each with a read-only database check and a proposed evidence filename. The public passive catalog scan exercises HTTP response controls on four public GETs. Fulfillment authorization and transaction evidence come from the dedicated regression tests. [Kali and Burp worksheet](../docs/assessment/milestone-6-manual.md)
+## Manual verification · December 3, 2026
+
+The analyst completed all six checks on the local Kali fixture. Burp recorded `POST /admin/orders/1/ship` returning **303 See Other** with `Location: /admin/orders`. A separate read-only SQLite join returned the following persisted event. Its UTC timestamp falls within the second shown in the HTTP response’s Date header. [Shipment response](../evidence/manual/milestone-6/M6-01-authorized-shipment-303-redacted.webp) · [SQLite result](../evidence/manual/milestone-6/M6-06-sqlite-actor-attribution.webp)
+
+| Order | Event ID | Actor ID | Actor account | Previous status | New status | UTC timestamp |
+|---|---:|---:|---|---|---|---|
+| VC-1001 | 1 | 3 | `ops@example.test` | processing | shipped | `2026-12-03T19:24:57.892Z` |
+
+The administrator queue capture shows a **200 OK** on `GET /admin/orders`. Its Burp history lists 200 responses for both per-order history URLs. The analyst reported that their contents matched the expected populated and empty histories. Neither history page body appears in the capture. [Queue and history statuses](../evidence/manual/milestone-6/M6-05-admin-queue-200-redacted.webp)
+
+The analyst also reported the expected duplicate-shipment conflict (409), customer shipment denial (403), and customer and signed-out history denials (403 and 401). These cases have no dedicated HTTP captures in the package. The SQLite result shows one joined event at inspection time. The unchanged order state after individual denied requests is analyst-reported. The exact manual checkout SHA was not supplied. Automated authorization, concurrency, rollback and migration evidence remains tied to the CI revision above. The passive scan exercised only public catalog routes. [Completed worksheet](../docs/assessment/milestone-6-manual.md) · [Evidence index](../evidence/manual/milestone-6/evidence-index.csv) · [Screenshot captions](../evidence/manual/milestone-6/README.md)
 
 ## Operational limits
 

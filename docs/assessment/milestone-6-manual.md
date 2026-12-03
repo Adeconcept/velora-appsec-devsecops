@@ -1,6 +1,15 @@
 # Kali verification · Auditable fulfillment
 
-**Status: pending for every case.** The expected outcomes below are acceptance criteria. Record the observed commit, request path, HTTP status, state and interpretation after testing. Use only a fresh local synthetic database. The steps assume the fresh seed assigns orders 1 and 2 to VC-1001 and VC-1002.
+**Completed on Kali Linux, December 3, 2026.** The analyst reported the expected results for M6-01 through M6-06 on `127.0.0.1:5052`. Three sanitized screenshots were retained. The test-session commit is unverified. [Supplied index](../../evidence/manual/milestone-6/evidence-index.csv) · [Evidence captions](../../evidence/manual/milestone-6/README.md)
+
+| Case | Manual result | Retained evidence and limits |
+|---|---|---|
+| M6-01 · Authorized shipment | Operations shipped VC-1001. The POST returned 303 and redirected to the queue. | [Burp response](../../evidence/manual/milestone-6/M6-01-authorized-shipment-303-redacted.webp). M6-06 independently shows the persisted transition. |
+| M6-02 · Duplicate shipment | Analyst reported 409 and the original event retained. | No dedicated replay response or paired before/after query. |
+| M6-03 · Customer shipment | Analyst reported 403 and VC-1002 still processing with no shipment event. | No dedicated customer POST capture or query showing the VC-1002 order row. |
+| M6-04 · Customer and guest history | Analyst reported 403 for the customer and 401 when signed out. | No dedicated captures of either denial. |
+| M6-05 · Administrator history | Queue and both per-order history GETs returned 200. Analyst reported the expected event for VC-1001 and empty history for VC-1002. | [Burp queue response and history list](../../evidence/manual/milestone-6/M6-05-admin-queue-200-redacted.webp). The selected response is the queue. The per-order bodies are outside the capture. |
+| M6-06 · Persisted attribution | Read-only SQLite join returned one row for VC-1001. Event 1 records actor 3 (`ops@example.test`), processing → shipped at `2026-12-03T19:24:57.892Z`. | [SQLite output](../../evidence/manual/milestone-6/M6-06-sqlite-actor-attribution.webp). The query selects event states and joins the actor and order. The comparison with the history page is analyst-reported. |
 
 ## Setup
 
@@ -33,17 +42,13 @@ SELECT id AS expected_actor_id FROM users WHERE email = 'ops@example.test';
 SQL
 ```
 
-## Manual worksheet
+## Verification procedure used as the checklist
 
-Use the proposed caption only if the capture actually shows the stated result. Record discrepancies as observed. The admin shipment check must start with VC-1001 processing and zero recorded events.
+1. As Operations, ship VC-1001 once and record the redirect and audit row.
+2. Repeat that submission in the same session and compare the event ID, actor and time.
+3. As Avery, attempt shipment of the still-processing VC-1002. Compare order and event state.
+4. Read VC-1001 history as Avery and again signed out. Record each denial.
+5. As Operations, open both orders’ histories from the queue. Compare the populated and empty views.
+6. Compare the read-only SQLite result with the original shipment and the administrator history.
 
-| ID | Action | Expected HTTP and persisted state | Proposed filename and caption |
-|---|---|---|---|
-| M6-01 | Sign in as Operations. Open **Manage fulfillment** and mark VC-1001 shipped once. Inspect the POST in Burp and run the query. | POST to `/admin/orders/1/ship` returns 303. Order 1 is shipped with exactly one shipment event. Its actor matches the Operations account ID, statuses are processing → shipped and the timestamp ends in Z. Record the event ID and time. | `M6-01-authorized-shipment.png` · Shipment redirect and first recorded event. |
-| M6-02 | In the same Operations session, repeat that shipment submission once in Repeater while the session and its form token are valid. Run the query again. | 409. Same shipped order and single event, including its original ID, actor and time. | `M6-02-repeat-conflict.png` · Duplicate action rejected and original event retained. |
-| M6-03 | Use Avery's separate signed-in session to submit a customer-context POST to `/admin/orders/2/ship` in Repeater. Use Avery's own valid profile form token. Confirm Avery can load her profile in that session. Run the query. | 403. VC-1002 stays processing with zero events. A 401 indicates a session setup problem. | `M6-03-customer-shipment-denied.png` · Recognized customer denied on a processing order. |
-| M6-04 | As Avery, open `/admin/orders/1/history`. Repeat in a fresh signed-out session. | 403 for Avery and 401 signed out. Neither response contains an event record. | `M6-04-history-access.png` · Restricted history responses for the two identities. |
-| M6-05 | As Operations, follow **View history for VC-1001** from the queue. Then open the history for VC-1002. | Both GETs return 200. VC-1001 displays the event. VC-1002 displays an empty history. | `M6-05-admin-history.png` · Per-order administrator view with the event ID, actor and UTC time. |
-| M6-06 | Run the read-only query once more and compare it with M6-01 and the history page. | Order 1 is shipped with the same single event. Order 2 is processing with no event. The actor ID matches Operations. | `M6-06-database-postconditions.png` · Final order and event rows compared with the authorized actor. |
-
-For a screenshot containing HTTP evidence, include the method, path and status and crop request headers and bodies. Use a second sanitized excerpt if one image cannot show both the response and database state. Stop the disposable server with Ctrl-C when finished.
+The setup and comparison query above describe the planned procedure. The retained M6-06 image shows the analyst’s event-to-order-to-user join; orders without events do not appear in that query.
