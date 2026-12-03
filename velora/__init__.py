@@ -23,6 +23,16 @@ def create_app(config=None):
     app.register_blueprint(catalog.bp)
     app.register_blueprint(accounts.bp)
 
+    @app.after_request
+    def browser_security_headers(response):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'none'; style-src 'self'; base-uri 'none'; "
+            "form-action 'self'; frame-ancestors 'none'"
+        )
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
     @app.template_filter("euros")
     def euros(cents):
         return f"€{cents // 100}.{cents % 100:02d}"

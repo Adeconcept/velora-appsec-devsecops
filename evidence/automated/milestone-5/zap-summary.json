@@ -1,0 +1,17 @@
+{
+  "version": "2.17.1",
+  "alerts": [
+    {
+      "rule": "10036",
+      "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+      "risk": "Low (High)",
+      "count": "4"
+    },
+    {
+      "rule": "10031",
+      "name": "User Controllable HTML Element Attribute (Potential XSS)",
+      "risk": "Informational (Low)",
+      "count": "1"
+    }
+  ]
+}
