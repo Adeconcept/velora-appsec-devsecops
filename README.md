@@ -1,35 +1,25 @@
 # Velora Secure Commerce
 
-A local Flask storefront for practicing application security engineering. Milestone 2 adds password login, editable profiles, customer-owned order history and an administrator fulfillment queue to the accepted product catalog.
+I used a synthetic Flask storefront to investigate two questions with business consequences. Could one customer read another customer's purchases? If an order was marked shipped, could Operations establish which account made the change and when?
 
-[Authorization matrix and design](docs/access-control.md) · [Catalog architecture](docs/architecture.md) · [Verification record](docs/verification.md) · [Working conventions](AGENTS.md)
+I defined the security requirements and acceptance criteria, compared customer and administrator behavior in Burp Suite, and checked browser responses and persisted state in Kali. Codex helped me implement the Flask controls, write regression tests, configure CI and prepare the documentation.
 
-## Auditable fulfillment
+## Results and decisions
 
-An authorized shipment commits the status change and one event with the operator account, transition and UTC time. Administrators can inspect history from the fulfillment queue. The case study covers rollback, concurrent requests and upgrading existing orders. [Engineering case study and verification](reports/milestone-6-fulfillment-auditability.md) · [Shipment transaction and history route](velora/accounts.py) · [Security regression tests](tests/test_accounts.py) · [Hosted verification](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47182508658)
+| Workstream | Decision and measured result | Evidence |
+|---|---|---|
+| Application security assessment | I tested 11 of 12 planned cases manually. Morgan could read her order (200). Avery received 404 for the same order, without Morgan's private content. Login abuse controls had automated coverage only. | [Assessment case study](portfolio/web-application-security-assessment.md) · [Manual evidence register](evidence/manual/README.md) |
+| DevSecOps security automation | Five GitHub Actions jobs gate up-to-date PRs to `main`. The rollout identified a vulnerable pytest pin and an audit that omitted one dependency. The corrected audit verified all 12 exact pins. | [CI case study](portfolio/devsecops-security-automation.md) · [Verified audit](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985521399/job/143838059347) |
+| Browser response hardening | A policy tailored to the storefront’s stylesheet and forms brought missing CSP, framing and nosniff alerts from 3, 2 and 4 instances to zero each across the same four public GETs. | [Browser case study](portfolio/browser-security-hardening.md) · [Before](evidence/automated/milestone-4/zap-summary.json) · [After](evidence/automated/milestone-5/zap-summary.json) |
+| Fulfillment auditability | I verified that an authorized shipment returned 303 and that SQLite recorded the acting account, transition and UTC time. The merged fulfillment PR passed all five checks and **56 automated tests**. | [Fulfillment case study](portfolio/fulfillment-auditability.md) · [SQLite capture](evidence/manual/milestone-6/M6-06-sqlite-actor-attribution.webp) · [Final fulfillment CI](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47188287688) |
 
-## Browser security hardening
+This is a self-directed local project with synthetic accounts and orders. No exploitable vulnerability was confirmed in the scoped manual assessment. The passive scan covers public responses. Private workflows have separate manual and regression evidence. Production transport, proxy configuration and administrator MFA remain outside the verified controls.
 
-Velora applies a restrictive Content Security Policy, denies framing and sets nosniff across storefront responses. The case study compares the same passive catalog scan before and after the change and traces the remaining alerts to their scope. [Milestone 5 case study and browser checklist](reports/milestone-5-browser-hardening.md)
+[Recruiter overview](portfolio/RECRUITER_OVERVIEW.md) · [Threat model](docs/assessment/threat-model.md) · [Selected ASVS mapping](docs/assessment/asvs-traceability.csv) · [Authorization matrix](docs/access-control.md)
 
-## DevSecOps verification
+## Run the storefront locally
 
-Pull requests to `main` run the Flask security regressions, audit pinned Python dependencies, review dependency changes, analyze Python with CodeQL and check public catalog responses with passive ZAP rules. The first rollout identified an affected pytest dependency and a gap in audit inventory coverage. Both corrections have hosted evidence. Maintainers use the documented gate to review failures and scanner alerts. The active main-branch ruleset requires an up-to-date PR with all five checks passing and blocks force pushes. The Milestone 4 reference run passed 43 tests in 3.71s, verified 12 dependency pins and reported five ZAP rule types.
-
-[Successful GitHub Actions run](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/46985521399) · [Technical report and findings](reports/milestone-4-security-automation.md) · [Security gate policy](docs/devsecops/security-gate-policy.md) · [Threat-to-check matrix](docs/devsecops/threat-to-check-matrix.md) · [Milestone 5 hardening plan](docs/devsecops/milestone-5-header-hardening.md)
-
-## Milestone 3 assessment · complete
-
-The analyst exercised 11 of 12 cases on the local storefront. The reported comparisons confirmed no exploitable vulnerability. AS-009 (login abuse controls) has automated coverage only. The evidence index distinguishes 14 supporting screenshots from three excluded excerpts. The final regression suite passed **43 tests in 2.98s** at `b8489c4`.
-
-- [Manual validation with screenshots](reports/manual-security-validation.md) · [Evidence index and missing captures](evidence/manual/README.md)
-- [STRIDE model](docs/assessment/threat-model.md) · [Secure code review](docs/assessment/secure-code-review.md) · [ASVS traceability](docs/assessment/asvs-traceability.csv)
-- [Session and role enforcement](velora/access.py) · [Order ownership and fulfillment](velora/accounts.py) · [Automated transcript](evidence/automated/final-review.txt)
-- [Technical assessment and limitations](reports/security-assessment.md) · [Executive summary](reports/executive-summary.md)
-
-## Run on macOS
-
-Use Python 3.12 with pip. From the repository root, run:
+From the repository root, use Python 3.12. If it is outside your PATH, use the interpreter’s full path in the first command.
 
 ```sh
 python3.12 -m venv .venv
@@ -39,29 +29,9 @@ python -m flask --app velora init-db
 python -m flask --app velora seed-demo
 python -m flask --app velora seed-accounts
 python -m pytest -q
-python -m flask --app velora run --host 127.0.0.1 --port 5050
+VELORA_HTTPS=0 python -m flask --app velora run --no-debug --no-reload --host 127.0.0.1 --port 5050
 ```
 
-If Python 3.12 is installed outside your PATH, substitute the full interpreter path in the first command. Use Control-C to stop the server. Initialization and seeding can be repeated. Your local catalog lives in the Git-ignored instance directory. Tests use temporary databases.
+The account seed prompts for three separate synthetic passwords of 15–128 characters. Keep them private. Initialization and seeding can be repeated. Existing password hashes, profile edits and shipment states are preserved. The local database lives under the Git-ignored `instance/` directory, and tests use temporary databases. Back up an existing database before upgrading. [Schema upgrade and verification](reports/milestone-6-fulfillment-auditability.md#upgrade-and-verification)
 
-## Review the account flows
-
-On an existing Milestone 1 checkout, run the three Flask setup commands above in order and restart the local server. The schema update adds tables. Product rows and prices are preserved. The account seed prompts for separate local demo passwords (15–128 characters) with hidden input. Use synthetic credentials and keep them in your local password manager. A repeat seed preserves existing password hashes, profile edits and fulfillment status.
-
-1. Select **My account** and sign in as `avery@example.test`. Change the display name and open **My orders**. Order VC-1001 contains two notebooks.
-2. Return through **My account**, sign out, and sign in as `morgan@example.test`. Morgan sees VC-1002. The automated suite checks that each customer's detail page is private.
-3. Sign in as `ops@example.test`, open **Manage fulfillment**, and mark VC-1001 shipped. Sign back in as Avery to see the updated status.
-
-## Review the catalog
-
-Open [the local catalog](http://127.0.0.1:5050/). Search for **notebook**, open **Field Notebook**, and check the €8.50 price and VL-101 SKU. Follow **Product catalog**, search for **linen**, and use **Show all products** to return to the full list.
-
-Read the index route in `velora/catalog.py` alongside `test_search` and `test_html_contexts` in `tests/test_catalog.py`. The first connects search behavior to SQL parameter binding. The second checks how database values and the query appear in the rendered HTML.
-
-## Repository guide
-
-- `velora/` contains the Flask factory, catalog routes, SQLite connection lifecycle and schema, templates, and CSS.
-- `tests/` exercises the application through its Flask HTTP and CLI interfaces.
-- `docs/` explains the design, planned roles, evidence and limits.
-
-The repository publishes source and local verification evidence. Run the application on loopback. GitHub-hosted CI provides security verification. Public deployment remains outside this project’s current scope.
+With the server running, open `http://127.0.0.1:5050/` on the same computer and search for **notebook**. This loopback address serves only your local copy. In a fresh seed, Avery (`avery@example.test`) owns VC-1001 and Morgan (`morgan@example.test`) owns VC-1002. Sign in as `ops@example.test` to open **Manage fulfillment** and inspect the history for either order. To see the transaction on disposable data, ship one processing order and reopen its history. Stop the loopback server with Ctrl-C. [Application architecture](docs/architecture.md)
