@@ -39,3 +39,14 @@ CREATE TABLE IF NOT EXISTS order_items (
     unit_cents INTEGER NOT NULL CHECK(typeof(unit_cents) = 'integer' AND unit_cents >= 0),
     PRIMARY KEY(order_id, product_id)
 );
+
+CREATE TABLE IF NOT EXISTS order_transition_events (
+    id INTEGER PRIMARY KEY,
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    actor_id INTEGER NOT NULL REFERENCES users(id),
+    event_type TEXT NOT NULL CHECK(event_type = 'shipment'),
+    previous_status TEXT NOT NULL CHECK(previous_status = 'processing'),
+    new_status TEXT NOT NULL CHECK(new_status = 'shipped'),
+    occurred_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    UNIQUE(order_id, event_type)
+);

@@ -50,6 +50,21 @@ def fulfillment():
     return render_template("orders.html", rows=rows, admin=True)
 
 
+@bp.get("/admin/orders/<order_id:order_id>/history")
+def fulfillment_history(order_id):
+    if order_id > 2**63 - 1:
+        abort(404)
+    db = connection()
+    order = db.execute("SELECT reference FROM orders WHERE id=?", (order_id,)).fetchone()
+    if order is None:
+        abort(404)
+    events = db.execute(
+        "SELECT id, actor_id, previous_status, new_status, event_type, occurred_at "
+        "FROM order_transition_events WHERE order_id=? ORDER BY id", (order_id,)
+    )
+    return render_template("fulfillment_history.html", order=order, events=events)
+
+
 @bp.post("/admin/orders/<order_id:order_id>/ship")
 def ship(order_id):
     if order_id > 2**63 - 1:
@@ -59,4 +74,13 @@ def ship(order_id):
         if not updated.rowcount:
             exists = db.execute("SELECT 1 FROM orders WHERE id=?", (order_id,)).fetchone()
             abort(409 if exists else 404)
+        # Recheck the session actor's role while this transaction holds the write lock.
+        event = db.execute(
+            "INSERT INTO order_transition_events "
+            "(order_id, actor_id, event_type, previous_status, new_status) "
+            "SELECT ?, id, 'shipment', 'processing', 'shipped' FROM users "
+            "WHERE id=? AND role='admin'", (order_id, g.identity["user_id"])
+        )
+        if event.rowcount != 1:
+            abort(403)
     return redirect(url_for("account.fulfillment"), code=303)

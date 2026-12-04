@@ -20,6 +20,7 @@ POLICY = {
     "account.orders": {"customer"},
     "account.order": {"customer"},
     "account.fulfillment": {"admin"},
+    "account.fulfillment_history": {"admin"},
     "account.ship": {"admin"},
 }
 

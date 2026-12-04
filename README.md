@@ -4,6 +4,10 @@ A local Flask storefront for practicing application security engineering. Milest
 
 [Authorization matrix and design](docs/access-control.md) · [Catalog architecture](docs/architecture.md) · [Verification record](docs/verification.md) · [Working conventions](AGENTS.md)
 
+## Auditable fulfillment
+
+An authorized shipment commits the status change and one event with the operator account, transition and UTC time. Administrators can inspect history from the fulfillment queue. The case study covers rollback, concurrent requests and upgrading existing orders. [Engineering case study and verification](reports/milestone-6-fulfillment-auditability.md) · [Shipment transaction and history route](velora/accounts.py) · [Security regression tests](tests/test_accounts.py) · [Hosted verification](https://github.com/Adeconcept/velora-appsec-devsecops/actions/runs/47182508658)
+
 ## Browser security hardening
 
 Velora applies a restrictive Content Security Policy, denies framing and sets nosniff across storefront responses. The case study compares the same passive catalog scan before and after the change and traces the remaining alerts to their scope. [Milestone 5 case study and browser checklist](reports/milestone-5-browser-hardening.md)
