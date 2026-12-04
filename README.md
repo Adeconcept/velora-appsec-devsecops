@@ -2,7 +2,7 @@
 
 I used a synthetic Flask storefront to investigate two questions with business consequences. Could one customer read another customer's purchases? If an order was marked shipped, could Operations establish which account made the change and when?
 
-I defined the security requirements and acceptance criteria, compared customer and administrator behavior in Burp Suite, and checked browser responses and persisted state in Kali. I used Codex to help implement the Flask controls, regression tests and CI workflow and to prepare the documentation. The reports identify what I observed directly, what has a retained capture and what GitHub Actions verified.
+I defined the security requirements and acceptance criteria, compared customer and administrator behavior in Burp Suite, and checked browser responses and persisted state in Kali. Codex helped me implement the Flask controls, write regression tests, configure CI and prepare the documentation.
 
 ## Results and decisions
 
@@ -15,7 +15,7 @@ I defined the security requirements and acceptance criteria, compared customer a
 
 This is a self-directed local project with synthetic accounts and orders. No exploitable vulnerability was confirmed in the scoped manual assessment. The passive scan covers public responses. Private workflows have separate manual and regression evidence. Production transport, proxy configuration and administrator MFA remain outside the verified controls.
 
-[Recruiter overview](portfolio/RECRUITER_OVERVIEW.md) · [Interview guide](portfolio/INTERVIEW_PREP.md) · [Threat model](docs/assessment/threat-model.md) · [Selected ASVS mapping](docs/assessment/asvs-traceability.csv) · [Authorization matrix](docs/access-control.md)
+[Recruiter overview](portfolio/RECRUITER_OVERVIEW.md) · [Threat model](docs/assessment/threat-model.md) · [Selected ASVS mapping](docs/assessment/asvs-traceability.csv) · [Authorization matrix](docs/access-control.md)
 
 ## Run the storefront locally
 
@@ -34,4 +34,4 @@ VELORA_HTTPS=0 python -m flask --app velora run --no-debug --no-reload --host 12
 
 The account seed prompts for three separate synthetic passwords of 15–128 characters. Keep them private. Initialization and seeding can be repeated. Existing password hashes, profile edits and shipment states are preserved. The local database lives under the Git-ignored `instance/` directory, and tests use temporary databases. Back up an existing database before upgrading. [Schema upgrade and verification](reports/milestone-6-fulfillment-auditability.md#upgrade-and-verification)
 
-Open the local catalog and search for **notebook**. In a fresh seed, Avery (`avery@example.test`) owns VC-1001 and Morgan (`morgan@example.test`) owns VC-1002. Sign in as `ops@example.test` to open **Manage fulfillment** and inspect the history for either order. To see the transaction on disposable data, ship one processing order and reopen its history. Stop the loopback server with Ctrl-C. [Local catalog](http://127.0.0.1:5050/) · [Application architecture](docs/architecture.md)
+With the server running, open `http://127.0.0.1:5050/` on the same computer and search for **notebook**. This loopback address serves only your local copy. In a fresh seed, Avery (`avery@example.test`) owns VC-1001 and Morgan (`morgan@example.test`) owns VC-1002. Sign in as `ops@example.test` to open **Manage fulfillment** and inspect the history for either order. To see the transaction on disposable data, ship one processing order and reopen its history. Stop the loopback server with Ctrl-C. [Application architecture](docs/architecture.md)

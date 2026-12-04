@@ -1,6 +1,6 @@
 # DevSecOps security automation
 
-A green dependency audit initially covered only 11 of the 12 pinned packages. The missing entry was `packaging`. I wanted reviewers to know exactly what had been checked before approving a change. The Codex-assisted pipeline now compares the audited names and versions with the manifest, and a clean install plus `pip check` checks the dependency closure. [Inventory assertion](../.github/ci/verify-audit.py) · [Rollout evidence](../reports/milestone-4-security-automation.md)
+A green dependency audit initially covered only 11 of the 12 pinned packages. The missing entry was `packaging`. I wanted reviewers to know exactly what had been checked before approving a change. The pipeline now compares the audited names and versions with the manifest, and a clean install plus `pip check` checks the dependency closure. [Inventory assertion](../.github/ci/verify-audit.py) · [Rollout evidence](../reports/milestone-4-security-automation.md)
 
 ## What a pull request must pass
 
